@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { writeFile } from 'node:fs/promises';
 
 interface Snapshot {
   mode: string;
@@ -88,6 +89,7 @@ test('renders, runs, jumps, rescues, pauses, and restarts without errors', async
   await page.goto('/');
   await page.clock.runFor(32);
   await page.screenshot({ path: 'test-results/title-desktop.png' });
+  await page.locator('[data-hero="0"]').screenshot({path:'test-results/zoe-preview.png'});
   await page.locator('#start').click();
   await page.clock.runFor(900);
   const before = await snapshot(page);
@@ -157,6 +159,10 @@ test('can collect all seven fragments and win using normal controls', async ({ p
   await navigate(page, 8.7, -49);
   await expect(page.locator('#win-screen')).toBeVisible();
   await page.screenshot({ path: 'test-results/win-desktop.png' });
+  const completed=await snapshot(page);
+  const evidence={elapsedGameSeconds:completed.elapsed,fragments:completed.fragments,coins:completed.coins,mode:completed.mode,method:'automated route with simulated clock; not a human playtest'};
+  console.log('ZOE_GO_ROUTE '+JSON.stringify(evidence));
+  await writeFile('test-results/route-metrics.json',JSON.stringify(evidence,null,2));
   await page.locator('#explore').click();
   expect((await snapshot(page)).mode).toBe('exploring');
   await page.keyboard.press('Escape');
@@ -223,6 +229,7 @@ test('world map contains seven destinations and starts the playable world',async
  await expect(page.locator('#world-map')).toBeVisible();
  await expect(page.locator('.world-node')).toHaveCount(7);
  await expect(page.locator('.world-node:disabled')).toHaveCount(6);
+ await page.screenshot({path:'test-results/map-desktop.png'});
  await page.locator('#map-play').click();
  await expect(page.locator('#hud')).toBeVisible();
  await expect(page.locator('#fragment-icons span')).toHaveCount(7);
