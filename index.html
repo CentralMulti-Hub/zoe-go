@@ -36,7 +36,7 @@
           no Vale da Vovó!
         </p>
         <p class="intro-detail">
-          Sete fragmentos escondidos. Jardins, pontes e cachoeiras. Escolha seu herói e explore o Vale da Vovó com Z!
+          Explore jardins secretos, desfiladeiros, pontes e cachoeiras. Escolha seu herói e leve Z nesta aventura!
         </p>
         <div class="hero-picker" role="group" aria-label="Escolha seu personagem">
           <button type="button" data-hero="0" aria-pressed="true"><canvas class="hero-portrait" width="192" height="224" aria-hidden="true"></canvas><span>Zoe</span></button>
@@ -47,6 +47,7 @@
         <div class="menu-actions"><button id="start" class="primary-button">JOGAR <span>▶</span></button><button id="open-map" class="map-button">MAPA DOS MUNDOS</button></div>
         <div class="start-hint"><kbd>W A S D</kbd> mover <span>·</span> <kbd>ESPAÇO</kbd> pular</div>
       </section>
+      <div id="hero-showcase" class="hero-showcase" aria-hidden="true"><div class="hero-orbit"></div><canvas id="selected-hero-preview" width="384" height="448"></canvas><strong id="selected-hero-label">Zoe</strong><small>PRONTO PARA A AVENTURA!</small></div>
       <div id="intro-footer" class="intro-footer">
         <span><i class="tiny-dot"></i> MUNDO 01 · VALE DA VOVÓ</span
         ><span>A aventura começa aqui.</span>
@@ -72,7 +73,7 @@
       <section id="hud" class="hud" hidden>
         <div class="mission">
           <span class="eyebrow">VALE DA VOVÓ · FASE 1</span
-          ><strong id="objective">Encontre os 7 fragmentos</strong>
+          ><strong id="objective">Encontre os fragmentos</strong>
           <div id="fragment-icons" class="fragments">
             <span>✦</span><span>✦</span><span>✦</span>
           </div>

@@ -12,7 +12,7 @@ export class UI {
   private lastSecond = -1;
   start(): void {
     document.body.classList.add('starting', 'playing');
-    for (const id of ['intro', 'intro-footer', 'world-label']) element(id).hidden = true;
+    for (const id of ['intro', 'intro-footer', 'world-label','hero-showcase']) element(id).hidden = true;
     element('hud').hidden = false;
     element('pause').hidden = false;
     element('pause-screen').hidden = true;
@@ -35,7 +35,7 @@ export class UI {
       element('mission-hint').textContent =
         fragments.size === FRAGMENT_TOTAL
           ? 'A estrela espera por você no topo.'
-          : 'Siga as moedas pelas pontes, jardins e cachoeiras.';
+          : fragments.size<7?'Explore as primeiras ilhas.':'Continue pela floresta, desfiladeiro e jardins das estrelas.';
       this.lastFragments = fragments.size;
     }
     if (health !== this.lastHealth) {
@@ -68,10 +68,10 @@ export class UI {
     element('win-time').textContent = formatTime(elapsed);
     let best: number | null = null;
     try {
-      const stored = Number(localStorage.getItem('zoe-go-vale-v2-best'));
+      const stored = Number(localStorage.getItem('zoe-go-vale-v3-best'));
       best = stored > 0 ? stored : null;
       if (!best || elapsed < best) {
-        localStorage.setItem('zoe-go-vale-v2-best', String(elapsed));
+        localStorage.setItem('zoe-go-vale-v3-best', String(elapsed));
         element('best-time').textContent = 'Novo recorde! Excelente aventura!';
       } else element('best-time').textContent = `Seu recorde · ${formatTime(best)}`;
     } catch {

@@ -58,7 +58,7 @@ export class Game {
   private bounceCooldown = 0;
   private checkpoint: Point = { ...SPAWN };
   private yaw = 0.55;
-  private zoom = 11;
+  private zoom = 9.5;
   private facing = 0;
   private cameraTarget = new THREE.Vector3(-5.5, 1.7, 3.4);
   private cameraPosition = new THREE.Vector3();
@@ -92,7 +92,7 @@ export class Game {
     };
     this.input.onMute = () => this.ui.sound(this.audio.toggle());
     this.input.onConfirm = () => {
-      if (this.mode === 'intro') {document.getElementById('world-map')!.hidden=true;this.start();}
+      if (this.mode === 'intro') {document.getElementById('world-map')!.hidden=true;this.start();} else if(this.mode==='paused') this.togglePause();
     };
     onClick('start', () => this.start());
     onClick('restart', () => this.start());
@@ -143,7 +143,7 @@ export class Game {
     this.updatePowerHud();
     this.checkpoint = { ...SPAWN };
     this.yaw = 0.55;
-    this.zoom = 11;
+    this.zoom = 9.5;
     this.startTransition = 1;
     this.worldTime = 0;
     Object.assign(this.player, createBody(SPAWN));
@@ -164,7 +164,7 @@ export class Game {
     this.particles = [];
     this.ui.start();
     this.ui.update(0, this.fragments, this.health, 0);
-    this.ui.toast('Vale da Vovó: encontre os 7 fragmentos. Atravesse as pontes e siga as moedas!');
+    this.ui.toast('Vale da Vovó: encontre os fragmentos. Explore as trilhas e siga as moedas!');
     (document.activeElement as HTMLElement | null)?.blur();
   }
   togglePause(): void {
@@ -211,7 +211,7 @@ export class Game {
     this.input.orbit = 0;
     if (this.input.keys.has('KeyQ')) this.yaw += dt * 1.5;
     if (this.input.keys.has('KeyE')) this.yaw -= dt * 1.5;
-    this.zoom = THREE.MathUtils.clamp(this.zoom + this.input.zoom, 8, 24);
+    this.zoom = THREE.MathUtils.clamp(this.zoom + this.input.zoom, 7.5, 22);
     this.input.zoom = 0;
     const ferry = this.platforms.find((platform) => platform.id === 'ferry')!;
     this.lastFerryX = ferry.x;
@@ -353,6 +353,10 @@ export class Game {
     this.visuals.hero.group.position.set(p.x,p.y,p.z);
     document.querySelectorAll<HTMLButtonElement>('[data-hero]').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===id)));
     document.getElementById('hero-name')!.textContent=HERO_NAMES[id];
+    const portrait=document.querySelectorAll<HTMLCanvasElement>('.hero-portrait')[id];
+    const preview=document.querySelector<HTMLCanvasElement>('#selected-hero-preview');
+    if(preview && portrait){const context=preview.getContext('2d')!;context.clearRect(0,0,preview.width,preview.height);context.drawImage(portrait,0,0,preview.width,preview.height);}
+    document.getElementById('selected-hero-label')!.textContent=HERO_NAMES[id];
   }
   private updatePowerHud(): void {
     const ready=this.powerCooldown<=0;
@@ -479,6 +483,7 @@ export class Game {
     companion.rotation.y=hero.group.rotation.y;
     this.visuals.zTail.rotation.y=Math.sin(t*7)*0.35;
     this.visuals.waterfalls.forEach((water,i)=>{water.offset.y=(t*.62+i*.13)%1;});
+    if(this.mode==='intro') hero.group.rotation.y=.23+Math.sin(t*.75)*.18;
     hero.model.visible = this.invincible <= 0 || Math.sin(t * 35) > -0.3;
     const floor = floorAt(this.platforms, p.x, p.z, p.y + 0.2);
     hero.shadow.visible = floor !== null;
@@ -537,13 +542,13 @@ export class Game {
         mobile ? -6 : 1.2,
         -Math.sin(yaw) * offset - 0.8,
       );
-      const radius = mobile ? 48 : aspect < 1.5 ? 36 : 32;
+      const radius = mobile ? 29 : aspect < 1.5 ? 26 : 22;
       position = target
         .clone()
         .add(new THREE.Vector3(Math.sin(yaw) * radius, radius * 0.69, Math.cos(yaw) * radius));
     } else {
       const p = this.player.position;
-      target = new THREE.Vector3(p.x, p.y + 0.95, p.z - 1.15);
+      target = new THREE.Vector3(p.x, p.y + 1.18, p.z - 1.25);
       const radius = this.zoom * (mobile ? 1.22 : 1);
       position = target
         .clone()

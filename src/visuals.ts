@@ -164,8 +164,9 @@ function makeHero(scene: THREE.Scene, id: HeroIndex): HeroVisual {
     const pivot = new THREE.Group();
     pivot.position.set(x, 0.42, 0);
     model.add(pivot);
-    box(pivot, outfit.pants, 0, -0.12, 0, 0.21, 0.3, 0.24);
-    box(pivot, outfit.shoes, 0, -0.30, 0.07, 0.26, 0.18, 0.37, 0.08);
+    ball(pivot,outfit.pants,0,-.115,0,.125,.86,1.45,.91);
+    ball(pivot,outfit.shoes,0,-.302,.076,.145,.94,.63,1.34);
+    box(pivot,'#fff6eb',0,-.28,.17,.16,.038,.1,.015);
     box(pivot, '#fff6eb', 0, -0.375, 0.07, 0.27, 0.055, 0.38, 0.025);
     return pivot;
   };
@@ -173,7 +174,7 @@ function makeHero(scene: THREE.Scene, id: HeroIndex): HeroVisual {
     rightLeg = leg(0.14);
   if(id===0){leftLeg.scale.set(.93,1,.93);rightLeg.scale.set(.93,1,.93);}
   ball(model, outfit.shirt, 0, 0.65, 0, 0.34, id === 1 ? 1.1 : 0.95, 1, 0.76);
-  box(model, outfit.pants, 0, 0.48, 0.02, 0.43, 0.12, 0.37, 0.045);
+  ball(model,outfit.pants,0,.485,.02,.22,1.03,.45,.86);
   box(model, id === 0 ? '#2889e8' : outfit.accent, 0, 0.67, -0.25, 0.43, 0.44, 0.23, 0.09);
   for (const x of [-0.19, 0.19]) box(model, outfit.accent, x, 0.71, 0.216, 0.064, 0.26, 0.06, 0.02);
   const emblem = mesh(starGeometry(0.095), outfit.accent, model, 0, 0.67, 0.266);
@@ -188,23 +189,32 @@ function makeHero(scene: THREE.Scene, id: HeroIndex): HeroVisual {
     ball(pivot, outfit.skin, 0, -0.35, 0.02, 0.105);
     return pivot;
   };
-  const leftArm = arm(-0.34),
-    rightArm = arm(0.34);
-  ball(model, outfit.skin, 0, 1.06, 0.01, 0.31, 1, 1.05, 0.94);
+  const leftArm = arm(-0.31),
+    rightArm = arm(0.31);
+  ball(model,outfit.skin,0,.88,0,.115,.9,1.2,.87);
+  ball(model, outfit.skin, 0, 1.075, 0.04, 0.31, 1, 1.09, 0.98);
   ball(model, outfit.skin, -0.29, 1.05, 0.01, 0.069);
   ball(model, outfit.skin, 0.29, 1.05, 0.01, 0.069);
-  for (const x of [-0.1, 0.1]) {
-    ball(model, '#fff9e5', x, 1.08, 0.254, 0.072, 0.78, 1.1, 0.3);
-    ball(model, palette.dark, x, 1.08, 0.277, 0.04, 0.7, 1.25, 0.4);
+  // Eyes are built as shallow, layered surfaces on the face (not buried inside the head).
+  for(const x of [-.112,.112]){
+    ball(model,'#fffaf2',x,1.104,.312,.087,.86,1.12,.26);
+    ball(model,'#75432f',x,1.102,.333,.056,.91,1.14,.20);
+    ball(model,'#231a20',x,1.102,.345,.031,.94,1.19,.22);
+    ball(model,'#fffdf5',x-.016,1.124,.354,.014);
+    ball(model,'#fffdf5',x+.013,1.087,.353,.0065);
+    const brow=ball(model,outfit.hair,x,1.206,.300,.071,1.0,.16,.28);brow.rotation.z=x<0?.12:-.12;
   }
   ball(model, outfit.skin, 0, 1.015, 0.31, 0.073, 1, 0.8, 0.8);
   // Individual hair, face and accessories on the original articulated body.
   if(id===0){const skirt=mesh(new THREE.CylinderGeometry(.21,.32,.24,24),'#ff438e',model,0,.43,0);skirt.scale.z=.82;box(model,'#57b5ff',0,.55,.04,.43,.07,.36,.035);}
-  ball(model, outfit.hair, 0, 1.21, -0.075, 0.32, 1, 0.70, 0.95);
+  ball(model, outfit.hair, 0, 1.22, -0.105, 0.315, 1, 0.73, 0.94);
   for(const side of [-1,1]){ball(model,'#d99077',side*.195,1.012,.237,.052,1.2,.7,.28);}
   if (id === 0) {
-    for (let n=0;n<7;n++) ball(model, outfit.hair, (n-3)*0.078, 1.225-Math.abs(n-3)*0.009, 0.227, 0.077, 0.86, 1.35, 0.7);
-    ball(model, outfit.hair, 0, 1.15, -0.32, 0.22, 0.9, 1.65, 0.9);
+    // Straight fringe, side locks and a long ponytail, following the supplied hairstyle reference.
+    for(let n=0;n<9;n++){const x=(n-4)*.060;const strand=ball(model,outfit.hair,x,1.277-Math.abs(n-4)*.009,.262,.064,.74,1.14,.67);strand.rotation.z=-x*.55;}
+    for(const side of [-1,1]){ball(model,outfit.hair,side*.27,1.14,.005,.09,.8,1.65,.9);ball(model,'#493036',side*.18,1.345,-.03,.10,1.2,.30,1.5);}
+    ball(model,outfit.hair,0,1.15,-.34,.19,.91,1.6,.95);
+    ball(model,'#423039',0,.92,-.36,.15,.91,1.33,.95);
     ball(model, '#ff4b9e', 0, 1.37, -0.23, 0.115, 1.3, 0.6, 0.8);
     mesh(starGeometry(0.075), '#ffdf55', model, -0.23, 1.29, 0.23);
   } else if (id === 1) {
@@ -213,9 +223,9 @@ function makeHero(scene: THREE.Scene, id: HeroIndex): HeroVisual {
     ball(model,outfit.skin,0,0.991,0.326,0.104,1,0.57,0.2);
     for (const x of [-0.115,0.115]) {
       const rim=mesh(new THREE.TorusGeometry(0.097,0.014,8,24),'#273449',model,x,1.085,0.326);
-      rim.scale.y=0.82;
+      rim.scale.y=0.82; rim.position.z=.365;
     }
-    box(model,'#273449',0,1.085,0.34,0.064,0.022,0.022,0.006);
+    box(model,'#273449',0,1.085,0.37,0.064,0.022,0.022,0.006);
   } else if (id === 2) {
     for (const x of [-1,1]) for(let n=0;n<5;n++) ball(model,outfit.hair,x*(0.23+0.02*Math.sin(n)),1.2-n*0.115,-0.13-n*0.035,0.145,0.83,1.2,1);
     for (const x of [-0.3,0.3]) mesh(new THREE.TorusGeometry(0.052,0.012,8,18),'#ffd34d',model,x,1.0,0.065);
@@ -225,13 +235,9 @@ function makeHero(scene: THREE.Scene, id: HeroIndex): HeroVisual {
     for(const x of [-0.3,0.3]) {ball(model,'#8847dd',x,1.08,-0.015,0.115,0.65,1.1,1);ball(model,'#ffda4a',x*1.11,1.08,-0.015,0.059,0.35,1,1);}
     const band=mesh(new THREE.TorusGeometry(0.32,0.035,8,32,Math.PI),'#b77af1',model,0,1.13,-0.02); band.rotation.z=0;
   }
-  // Expressive face: warm smile and cheek highlights.
-  for(const x of [-0.105,0.105]) {
-    ball(model,'#392c31',x,1.08,0.288,0.043,0.85,1.18,0.55);
-    ball(model,'#fff8ed',x-0.012,1.102,0.31,0.014);
-  }
-  const smile=mesh(new THREE.TorusGeometry(0.057,0.012,8,20,Math.PI),'#713d36',model,0,0.975,0.32);
-  smile.rotation.z=Math.PI;
+  // A shallow curved smile and cheek highlights, with no duplicated eyes.
+  const smile=mesh(new THREE.TorusGeometry(.056,.009,8,24,Math.PI),'#8e4a43',model,0,.990,.338);smile.rotation.z=Math.PI;
+  for(const side of [-1,1])ball(model,'#e7a085',side*.18,1.035,.292,.041,1.3,.55,.22);
   const shadow = new THREE.Mesh(
     new THREE.CircleGeometry(0.45, 24),
     new THREE.MeshBasicMaterial({
@@ -473,10 +479,10 @@ export function createWorld(canvas: HTMLCanvasElement, platforms: Platform[]): W
   renderer.toneMappingExposure = 1.06;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#54bfff');
-  scene.fog = new THREE.Fog('#54bfff', 44, 100);
-  const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 160);
+  scene.fog = new THREE.Fog('#83d8ff', 28, 72);
+  const camera = new THREE.PerspectiveCamera(43, innerWidth / innerHeight, 0.1, 160);
   scene.add(new THREE.HemisphereLight('#fff8db', '#5c9ad1', 2.4));
-  const sun = new THREE.DirectionalLight('#fff0cc', 3);
+  const sun = new THREE.DirectionalLight('#fff2cf', 2.7);
   sun.position.set(-10, 22, 12);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -558,7 +564,7 @@ export function createWorld(canvas: HTMLCanvasElement, platforms: Platform[]): W
   mesh(new THREE.ShapeGeometry(arrowShape), palette.teal, sign, 0, 0.93, 0.06).rotation.z = Math.PI;
   // Landscape details follow the authored collision surfaces, not a background image.
   const waterfalls:THREE.Texture[]=[];
-  for(const p of platforms.filter(p=>['orchard','waterfall','sky-garden'].includes(p.id))){
+  for(const p of platforms.filter(p=>['orchard','waterfall','sky-garden','canopy','ravine','fern-grove','moon-meadow','star-garden'].includes(p.id))){
     for(const side of [-1,1]){tree(scene,p.x+side*(p.width*.33),p.y,p.z-p.depth*.29,.8);for(let i=0;i<4;i++)flower(scene,p.x+side*(p.width*.38),p.y,p.z-p.depth*.32+i*p.depth*.2,['#ff68a7','#ffe356','#fff7dd','#8edfff'][i],.15);}
     const c=document.createElement('canvas');c.width=128;c.height=256;const ctx=c.getContext('2d')!;
     const water=ctx.createLinearGradient(0,0,128,0);water.addColorStop(0,'#176fb800');water.addColorStop(.14,'#44caffda');water.addColorStop(.5,'#d7faff');water.addColorStop(.8,'#43c7f9');water.addColorStop(1,'#176fb800');ctx.fillStyle=water;ctx.fillRect(0,0,128,256);
@@ -566,6 +572,15 @@ export function createWorld(canvas: HTMLCanvasElement, platforms: Platform[]): W
     const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(1,2);waterfalls.push(tex);
     const fall=new THREE.Mesh(new THREE.PlaneGeometry(1.8,5),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false}));fall.position.set(p.x+p.width/2-.3,p.y-2.52,p.z);fall.rotation.y=Math.PI/2;scene.add(fall);
     for(let i=0;i<5;i++)ball(scene,'#c6f5ff',p.x+p.width/2-.3,p.y-4.9,p.z+(i-2)*.3,.24,1,.6,1);
+  }
+  // Distinct landmarks along the route, with clear walkable centers and decorative edges.
+  for(const p of platforms.filter(p=>p.id==='canopy'||p.id==='fern-grove'||p.id==='moon-meadow'||p.id==='star-garden')){
+    const random=seeded(p.id.length*1327);
+    for(const side of [-1,1])for(let i=0;i<4;i++){const x=p.x+side*(p.width*.37),z=p.z-p.depth*.34+i*p.depth*.2;tree(scene,x,p.y,z,.65+random()*.48);for(let k=0;k<3;k++)flower(scene,x+side*.25,p.y,z+k*.26,['#ff5a9f','#ffdd55','#fff4ee'][k],.15+random()*.07);}
+    for(let i=0;i<9;i++){const x=p.x+(random()-.5)*p.width*.65,z=p.z+(random()-.5)*p.depth*.75;const stone=ball(scene,'#e0c69b',x,p.y+.025,z,.15+random()*.16,1.5,.16,.8);stone.castShadow=false;}
+  }
+  for(const p of platforms.filter(p=>['ravine-lookout','moon-garden','moon-tower','star-gate'].includes(p.id))){
+    for(const side of [-1,1]){const x=p.x+side*p.width*.34;for(let i=0;i<3;i++){const crystal=mesh(new THREE.OctahedronGeometry(.29+i*.11),['#65dfff','#bb8bff','#fff4a3'][i],scene,x,p.y+.42+i*.22,p.z-p.depth*.26);crystal.scale.y=1.65;crystal.rotation.z=side*.12;}}
   }
   const flag = new THREE.Group();
   flag.position.set(SUMMIT.x - 0.8, SUMMIT.y-1.1, SUMMIT.z + 0.3);
@@ -761,21 +776,24 @@ export function renderMenuArt(world:WorldVisuals):void {
   const ratio=renderer.getPixelRatio();
   const shadows=renderer.shadowMap.enabled;
   renderer.setPixelRatio(1);renderer.shadowMap.enabled=false;
-  const studio=new THREE.Scene();studio.background=new THREE.Color('#277fc4');
+  const studio=new THREE.Scene();
+  const backdrop=document.createElement('canvas');backdrop.width=384;backdrop.height=448;const bc=backdrop.getContext('2d')!;const gradient=bc.createRadialGradient(192,165,14,192,200,270);gradient.addColorStop(0,'#91d9ff');gradient.addColorStop(.62,'#4088d6');gradient.addColorStop(1,'#1c356d');bc.fillStyle=gradient;bc.fillRect(0,0,384,448);studio.background=new THREE.CanvasTexture(backdrop);studio.background.colorSpace=THREE.SRGBColorSpace;
   studio.add(new THREE.HemisphereLight('#fff5df','#83b7ed',2.4));
   const key=new THREE.DirectionalLight('#fff1cf',3.1);key.position.set(-3,5,4);studio.add(key);
   const rim=new THREE.DirectionalLight('#e2b5ff',2);rim.position.set(3,2,-2);studio.add(rim);
-  const camera=new THREE.PerspectiveCamera(35,192/224,.1,20);camera.position.set(1.15,1.13,3.05);camera.lookAt(0,.75,0);
-  renderer.setSize(192,224,false);
+  const camera=new THREE.PerspectiveCamera(32,384/448,.1,20);camera.position.set(.72,1.12,3.1);camera.lookAt(0,.73,0);
+  renderer.setSize(384,448,false);
   document.querySelectorAll<HTMLCanvasElement>('.hero-portrait').forEach((canvas,i)=>{
     const model=world.heroes[i].model.clone(true);studio.add(model);
-    renderer.render(studio,camera);canvas.getContext('2d')!.drawImage(renderer.domElement,0,0,192,224);studio.remove(model);
+    canvas.width=384;canvas.height=448;
+    model.rotation.y=-.15;
+    renderer.render(studio,camera);canvas.getContext('2d')!.drawImage(renderer.domElement,0,0,384,448);studio.remove(model);
   });
   const mapCanvas=document.querySelector<HTMLCanvasElement>('#map-preview')!;
   const map=new THREE.Scene();map.background=new THREE.Color('#58c8ff');
   map.add(new THREE.HemisphereLight('#fff9de','#88bdff',2.5));
   const light=new THREE.DirectionalLight('#fff1bf',3);light.position.set(-5,14,8);map.add(light);
-  const positions=[[-8,2.5],[-3,-4],[3,-5],[8,-2],[7,4],[0,5],[-5,6]];
+  const positions=[[-8,4],[-8,-3],[-2.65,-3],[2.65,-3],[8,-3],[7.7,4],[.3,4]];
   const colors=['#8edc39','#ad7cf1','#ffc95a','#31c7d8','#fd69b3','#65d1a1','#c4d9ff'];
   positions.forEach(([x,z],i)=>{
     const island=new THREE.Group();island.position.set(x,0,z);map.add(island);
@@ -791,7 +809,8 @@ export function renderMenuArt(world:WorldVisuals):void {
     for(let j=0;j<5;j++)flower(island,Math.cos(j*2.1)*1.7,.05,Math.sin(j*2.1)*1.7,'#fff1b2',.11);
   });
   for(let i=1;i<positions.length;i++){const a=positions[i-1],b=positions[i];for(let j=1;j<9;j++){const t=j/9;ball(map,'#ffe79b',a[0]+(b[0]-a[0])*t,.10,a[1]+(b[1]-a[1])*t,.115);}}
-  const mapCamera=new THREE.PerspectiveCamera(39,1440/800,.1,100);mapCamera.position.set(0,24,24);mapCamera.lookAt(0,0,.3);
+  const mapCamera=new THREE.OrthographicCamera(-11.6,11.6,6.45,-6.45,.1,100);mapCamera.position.set(0,23,16);mapCamera.lookAt(0,0,0);mapCamera.updateMatrixWorld(true);
+  positions.forEach(([x,z],i)=>{const anchor=new THREE.Vector3(x,0,z+1.65).project(mapCamera);const node=document.querySelector<HTMLElement>('.node-'+i);if(node){node.style.setProperty('--map-x',((anchor.x+1)*50)+'%');node.style.setProperty('--map-y',((1-anchor.y)*50)+'%');}});
   renderer.setSize(1440,800,false);renderer.render(map,mapCamera);mapCanvas.getContext('2d')!.drawImage(renderer.domElement,0,0,1440,800);
   map.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});
   renderer.shadowMap.enabled=shadows;renderer.setPixelRatio(ratio);renderer.setSize(priorSize.x,priorSize.y,false);

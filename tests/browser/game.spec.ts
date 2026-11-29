@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
+import { FRAGMENT_TOTAL, LONG_ROUTE, LONG_FRAGMENT_PLATFORMS, SUMMIT } from '../../src/level';
 
 interface Snapshot {
   mode: string;
@@ -76,6 +77,7 @@ async function navigate(page: Page, x: number, z: number, jump = false): Promise
   for (const key of held) await page.keyboard.up(key);
   await page.keyboard.up('Space');
   const state = await snapshot(page);
+  if(state.mode==='won') return;
   expect(
     Math.hypot(x - state.position.x, z - state.position.z),
     `could not reach (${x}, ${z}), got ${JSON.stringify(state)}`,
@@ -118,8 +120,8 @@ test('renders, runs, jumps, rescues, pauses, and restarts without errors', async
   expect(errors).toEqual([]);
 });
 
-test('can collect all seven fragments and win using normal controls', async ({ page }) => {
-  test.setTimeout(360_000);
+test('can collect all fragments and win using normal controls', async ({ page }) => {
+  test.setTimeout(1_800_000);
   await installClock(page);
   await start(page);
   await page.clock.runFor(700);
@@ -156,8 +158,23 @@ test('can collect all seven fragments and win using normal controls', async ({ p
   await navigate(page, 8.7, -39.5);
   await navigate(page, 8.7, -46);
   expect((await snapshot(page)).fragments).toBe(7);
-  await navigate(page, 8.7, -49);
+  for(let i=0;i<LONG_ROUTE.length;i++){
+    const p=LONG_ROUTE[i];
+    const prior=i===0?{x:8.7,y:8.4,z:-46}:LONG_ROUTE[i-1];
+    const gap=Math.hypot(p.x-prior.x,p.z-prior.z);
+    const mustJump=p.y>prior.y+.1 || (p.kind==='grass' && prior.kind==='grass');
+    if(gap>12 && !mustJump) await navigate(page,(p.x+prior.x)/2,(p.z+prior.z)/2);
+    // Long flat crossings are traversed by normal walking, elevated ledges by double jump.
+    await navigate(page,p.x,p.z,mustJump);
+    if(LONG_FRAGMENT_PLATFORMS.some(id=>id===p.id)){
+      const expected=7+LONG_FRAGMENT_PLATFORMS.findIndex(id=>id===p.id)+1;
+      expect((await snapshot(page)).fragments).toBe(expected);
+    }
+    if(p.id==='canopy'||p.id==='moon-meadow'||p.id==='star-garden') await page.screenshot({path:'test-results/'+p.id+'.png'});
+  }
+  await navigate(page,SUMMIT.x,SUMMIT.z);
   await expect(page.locator('#win-screen')).toBeVisible();
+  expect((await snapshot(page)).fragments).toBe(FRAGMENT_TOTAL);
   await page.screenshot({ path: 'test-results/win-desktop.png' });
   const completed=await snapshot(page);
   const evidence={elapsedGameSeconds:completed.elapsed,fragments:completed.fragments,coins:completed.coins,mode:completed.mode,method:'automated route with simulated clock; not a human playtest'};
@@ -232,5 +249,5 @@ test('world map contains seven destinations and starts the playable world',async
  await page.screenshot({path:'test-results/map-desktop.png'});
  await page.locator('#map-play').click();
  await expect(page.locator('#hud')).toBeVisible();
- await expect(page.locator('#fragment-icons span')).toHaveCount(7);
+ await expect(page.locator('#fragment-icons span')).toHaveCount(FRAGMENT_TOTAL);
 });

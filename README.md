@@ -1,3 +1,7 @@
+# Revisão consolidada PR-02
+
+Revisão baseada nas capturas reais do workflow 46223924255: fase anterior concluída automaticamente em 27,532 segundos; teste falhou porque a chegada foi registrada antes da tolerância de posição. Corrigido o critério para aceitar vitória real, sem remover a exigência de todos os fragmentos e tela de vitória. Novo percurso acrescenta 25 plataformas e 25 fragmentos obrigatórios, áreas de floresta, desfiladeiro, jardins e escaladas, novas patrulhas e pontos de retorno. Menu com apresentação do personagem escolhido e retratos em resolução dobrada, mapa com projeção dos rótulos nas ilhas, olhos e cabelo refinados, novos elementos de cenário. Modelos ainda procedurais; sem fotos pessoais no repositório. Meta de 5–10 minutos em partida humana permanece a validar. Nenhum mundo novo é apresentado como jogável. Testes e homologação visual pendentes.
+
 # Zoe GO! | Revisão da PR-02
 
 O Vale da Vovó passa a ter 12 superfícies adicionais, três pontes, quatro fragmentos extras (sete no total), pontos de retorno, jardins, cachoeiras decorativas animadas, caminhos opcionais e novos inimigos. A câmera fica mais próxima. O menu mostra retratos renderizados dos próprios modelos 3D e um mapa 3D com sete destinos; apenas o Vale é jogável. Modelos procedurais seguem a caracterização básica, mas não são modelos esculpidos/rigados profissionalmente nem equivalentes às referências cinematográficas. A duração de 5–10 minutos depende de medição de uma partida real e não é garantida. Não há cooperativo nem outros mundos jogáveis ainda.

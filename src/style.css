@@ -965,3 +965,23 @@ body:not(.playing) #app{background:radial-gradient(ellipse at 78% 32%,#58bcff15,
  .world-node{grid-column:auto!important;grid-row:auto!important;width:100%;padding:6px}.world-node span{font-size:11px}
 }
 @media(max-height:480px) and (min-width:651px){.intro{top:48%;width:47%;bottom:auto;transform:translateY(-45%)}.intro .zoe-logo{font-size:60px;margin:8px 0 13px;-webkit-text-stroke:7px #f13216}.intro-copy{font-size:15px;margin:0}.hero-picker{margin:7px 0}.hero-portrait{max-height:65px}.menu-actions .primary-button,.map-button{min-height:35px;padding:8px 12px}.world-label{display:none}}
+
+/* Art pass: the actual chosen hero gets a full-size studio preview, with room for the controls. */
+.hero-showcase{position:absolute;right:7%;top:15%;width:min(33vw,420px);height:min(70vh,520px);display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;pointer-events:none;filter:drop-shadow(0 12px 22px #062f5270)}
+.hero-showcase canvas{width:min(100%,335px);height:auto;max-height:78%;object-fit:contain;border-radius:44% 44% 30% 30%;border:3px solid #bfeeff;box-shadow:0 0 40px #9cd9ffa0;z-index:1}
+.hero-orbit{position:absolute;inset:7% 0 13%;border-radius:50%;background:radial-gradient(ellipse,#f4e9aa70,#68cdfc25 56%,transparent 74%);transform:rotate(-12deg);z-index:0}
+.hero-showcase strong{font-family:Outfit,sans-serif;color:#ffdf67;text-shadow:0 3px #9d5221,0 5px #1d3967;font-size:clamp(24px,4vw,48px);font-weight:900;margin-top:10px;z-index:1}
+.hero-showcase small{font-size:10px;font-weight:900;letter-spacing:.16em;color:#fff;text-shadow:0 1px 4px #12305b;z-index:1}
+.hero-showcase[hidden]{display:none!important}
+.intro .hero-picker button{border-radius:14px;background:linear-gradient(#387dba,#143f7a)}
+.intro .hero-picker button[aria-pressed=true]{background:linear-gradient(#fff2ad,#ffb72e);outline:2px solid #ffe5a1;outline-offset:2px}
+.intro .zoe-logo{font-style:italic}
+.world-label{display:none}
+.map-nodes{display:block;padding:0}
+.world-node{position:absolute;left:var(--map-x,50%);top:var(--map-y,50%);transform:translate(-50%,-5%);min-width:90px;max-width:145px;padding:6px 9px;white-space:normal}
+.map-art{background:linear-gradient(#80dfff,#2687bc)}
+.world-node strong{font-size:14px}.world-node span{font-size:11px}.world-node small{font-size:7px}
+.fragments{max-width:240px;flex-wrap:wrap;gap:3px;font-size:21px}
+.mission{max-width:275px;padding:12px 16px}.mission small{font-size:11px;line-height:1.25}.mission strong{font-size:16px}
+@media(max-width:650px){.hero-showcase{top:9%;right:6%;width:88%;height:36vh}.hero-showcase canvas{height:90%;width:auto;max-width:55%;max-height:90%}.hero-showcase strong{font-size:22px;margin-top:1px}.hero-showcase small{display:none}.hero-orbit{inset:0 19%}.intro{bottom:5%}.fragments{max-width:155px;font-size:16px}.mission{max-width:205px;padding:8px 10px}.mission strong{font-size:13px}.mission small{font-size:9px}.map-nodes{position:relative;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:8px}.world-node{position:relative;left:auto;top:auto;transform:none;max-width:none;min-width:0;width:100%}}
+@media(max-height:480px) and (min-width:651px){.hero-showcase{top:13%;height:76vh;right:5%;width:36vw}.hero-showcase canvas{max-height:70%}.hero-showcase strong{font-size:24px}}
