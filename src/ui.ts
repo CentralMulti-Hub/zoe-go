@@ -19,7 +19,7 @@ export class UI {
     element('win-screen').hidden = true;
     this.lastCoins = this.lastFragments = this.lastHealth = this.lastSecond = -1;
     element('coin-total').textContent=`/ ${COIN_TOTAL}`;
-    element('fragment-icons').replaceChildren(...Array.from({length:FRAGMENT_TOTAL},()=>{const s=document.createElement('span');s.textContent='✦';return s;}));
+    element('fragment-icons').replaceChildren(...Array.from({length:FRAGMENT_TOTAL},()=>{const s=document.createElement('span');s.textContent='✦';s.setAttribute('aria-hidden','true');return s;}));
   }
   update(coins: number, fragments: ReadonlySet<number>, health: number, elapsed: number): void {
     if (coins !== this.lastCoins) {
@@ -27,6 +27,7 @@ export class UI {
       this.lastCoins = coins;
     }
     if (fragments.size !== this.lastFragments) {
+      element('fragment-icons').setAttribute('aria-label',`${fragments.size} de ${FRAGMENT_TOTAL} fragmentos`);
       [...element('fragment-icons').children].forEach((node, i) =>
         node.classList.toggle('found', fragments.has(i)),
       );

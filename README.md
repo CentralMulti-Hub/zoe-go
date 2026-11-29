@@ -1,3 +1,7 @@
+# Correções de estabilidade para publicação
+
+A última execução (46256729972) coletou 24 de 32 fragmentos em 70,482 segundos de relógio simulado e falhou na travessia do Jardim da Lua. As pontes adicionais foram alargadas, com sobreposição nas extremidades, inimigos afastados do eixo da trilha e retorno antecipado quando não há piso abaixo. O teste agora exige aterrissagem na altura correta e mantém a vitória com todos os fragmentos como condição. A interface compacta o progresso dos 32 fragmentos e evita corte dos rótulos do mapa. A meta de duração humana e fidelidade artística não está homologada.
+
 # Revisão consolidada PR-02
 
 Revisão baseada nas capturas reais do workflow 46223924255: fase anterior concluída automaticamente em 27,532 segundos; teste falhou porque a chegada foi registrada antes da tolerância de posição. Corrigido o critério para aceitar vitória real, sem remover a exigência de todos os fragmentos e tela de vitória. Novo percurso acrescenta 25 plataformas e 25 fragmentos obrigatórios, áreas de floresta, desfiladeiro, jardins e escaladas, novas patrulhas e pontos de retorno. Menu com apresentação do personagem escolhido e retratos em resolução dobrada, mapa com projeção dos rótulos nas ilhas, olhos e cabelo refinados, novos elementos de cenário. Modelos ainda procedurais; sem fotos pessoais no repositório. Meta de 5–10 minutos em partida humana permanece a validar. Nenhum mundo novo é apresentado como jogável. Testes e homologação visual pendentes.

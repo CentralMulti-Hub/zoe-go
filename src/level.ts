@@ -18,7 +18,6 @@ export interface Point {
 
 export const SPAWN: Point = { x: 0, y: 0, z: 5.7 };
 export const SUMMIT: Point = { x: 8, y: 23.9, z: -195 };
-export const FRAGMENT_TOTAL = 32;
 // Authoring data: all heights are collision tops, in world units.
 export const LONG_ROUTE: readonly Platform[] = [
   {
@@ -26,8 +25,8 @@ export const LONG_ROUTE: readonly Platform[] = [
     "x": 8.7,
     "y": 8.4,
     "z": -54,
-    "width": 2.2,
-    "depth": 9,
+    "width": 2.8,
+    "depth": 10.2,
     "thickness": 0.35,
     "kind": "bridge"
   },
@@ -76,8 +75,8 @@ export const LONG_ROUTE: readonly Platform[] = [
     "x": 20.2,
     "y": 10.5,
     "z": -80,
-    "width": 1.65,
-    "depth": 12,
+    "width": 2.8,
+    "depth": 13.2,
     "thickness": 0.35,
     "kind": "bridge"
   },
@@ -126,8 +125,8 @@ export const LONG_ROUTE: readonly Platform[] = [
     "x": 2.7,
     "y": 13.5,
     "z": -99,
-    "width": 1.7,
-    "depth": 10.5,
+    "width": 2.8,
+    "depth": 11.7,
     "thickness": 0.35,
     "kind": "bridge"
   },
@@ -186,8 +185,8 @@ export const LONG_ROUTE: readonly Platform[] = [
     "x": -10.2,
     "y": 17.5,
     "z": -143,
-    "width": 1.65,
-    "depth": 11.5,
+    "width": 2.8,
+    "depth": 12.7,
     "thickness": 0.35,
     "kind": "bridge"
   },
@@ -236,8 +235,8 @@ export const LONG_ROUTE: readonly Platform[] = [
     "x": 8,
     "y": 20.5,
     "z": -165,
-    "width": 2.1,
-    "depth": 13.7,
+    "width": 2.8,
+    "depth": 14.899999999999999,
     "thickness": 0.35,
     "kind": "bridge"
   },
@@ -379,6 +378,7 @@ export const FRAGMENTS: readonly Point[] = [
   { x: 8.7, y: 9.3, z: -46 },
   ...LONG_FRAGMENT_PLATFORMS.map(id=>{const p=LONG_ROUTE.find(p=>p.id===id)!;return {x:p.x,y:p.y+.9,z:p.z};}),
 ];
+export const FRAGMENT_TOTAL = FRAGMENTS.length;
 export const CHECKPOINTS: Readonly<Record<number,Point>> = {
   2:{x:-1.9,y:4.2,z:-5.7},
   3:{x:.3,y:5.55,z:-18},
@@ -395,7 +395,7 @@ export const ENEMIES = [
   {x:-1.4,y:6.4,z:-34,axis:'z' as const,distance:1.4,speed:1.3},
   {x:11,y:8.4,z:-46,axis:'z' as const,distance:2,speed:1.4},
   {x:6.4,y:8.4,z:-47.5,axis:'z' as const,distance:1.1,speed:1.7},
-  ...LONG_ROUTE.filter(p=>p.kind==='grass' && p.width>=6).map((p,i)=>({x:p.x+(i%2===0?1:-1)*p.width*.28,y:p.y,z:p.z,axis:'z' as const,distance:Math.min(2.8,p.depth*.25),speed:1.3+i*.11})),
+  ...LONG_ROUTE.filter(p=>p.kind==='grass' && p.width>=6).map((p,i)=>({x:p.x+(i%2===0?1:-1)*p.width*.37,y:p.y,z:p.z,axis:'z' as const,distance:Math.min(2.8,p.depth*.25),speed:1.3+i*.11})),
 ];
 
 export function createPlatforms(): Platform[] {

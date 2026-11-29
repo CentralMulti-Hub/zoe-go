@@ -140,6 +140,7 @@ describe('Vale da Vovó expansion',()=>{
  it('has consistent collectibles and safe landing surfaces for every fragment',()=>{
   expect(FRAGMENTS.length).toBe(FRAGMENT_TOTAL);expect(COINS.length).toBe(COIN_TOTAL);
   expect(EXPEDITION.filter(p=>p.kind==='bridge').length).toBeGreaterThanOrEqual(7);
+  expect(LONG_ROUTE.filter(p=>p.kind==='bridge').every(p=>p.width>=2.8)).toBe(true);
   const platforms=createPlatforms();
   for(const fragment of FRAGMENTS)expect(platforms.some(p=>Math.abs(p.x-fragment.x)<=p.width/2&&Math.abs(p.z-fragment.z)<=p.depth/2&&fragment.y>p.y&&fragment.y-p.y<1.3)).toBe(true);
  });

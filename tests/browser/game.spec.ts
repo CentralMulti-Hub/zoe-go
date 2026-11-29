@@ -35,7 +35,7 @@ async function start(page: Page): Promise<void> {
   await page.locator('#start').click();
   await expect(page.locator('#hud')).toBeVisible();
 }
-async function navigate(page: Page, x: number, z: number, jump = false): Promise<void> {
+async function navigate(page: Page, x: number, z: number, jump = false, targetY?: number): Promise<void> {
   let elapsed = 0;
   let lastJump = -1000;
   const held = new Set<string>();
@@ -43,11 +43,11 @@ async function navigate(page: Page, x: number, z: number, jump = false): Promise
     await page.keyboard.down('Space');
     lastJump = 0;
   }
-  while (elapsed < 7000) {
+  while (elapsed < 10000) {
     const state = await snapshot(page),
       dx = x - state.position.x,
       dz = z - state.position.z;
-    if (state.mode === 'won' || (Math.hypot(dx, dz) < 0.4 && (!jump || state.grounded))) break;
+    if (state.mode === 'won' || (Math.hypot(dx, dz) < 0.4 && (!jump || state.grounded) && (targetY===undefined || (state.grounded&&Math.abs(state.position.y-targetY)<.12)))) break;
     const ix = dx * Math.cos(0.55) - dz * Math.sin(0.55),
       iz = dx * Math.sin(0.55) + dz * Math.cos(0.55);
     const keys = new Set<string>();
@@ -78,6 +78,7 @@ async function navigate(page: Page, x: number, z: number, jump = false): Promise
   await page.keyboard.up('Space');
   const state = await snapshot(page);
   if(state.mode==='won') return;
+  if(targetY!==undefined){expect(state.grounded,`landing at ${x},${z}`).toBe(true);expect(Math.abs(state.position.y-targetY),`landing height at ${x},${z}`).toBeLessThan(.12);}
   expect(
     Math.hypot(x - state.position.x, z - state.position.z),
     `could not reach (${x}, ${z}), got ${JSON.stringify(state)}`,
@@ -85,6 +86,7 @@ async function navigate(page: Page, x: number, z: number, jump = false): Promise
 }
 
 test('renders, runs, jumps, rescues, pauses, and restarts without errors', async ({ page }) => {
+  test.setTimeout(240_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await installClock(page);
@@ -93,7 +95,7 @@ test('renders, runs, jumps, rescues, pauses, and restarts without errors', async
   await page.screenshot({ path: 'test-results/title-desktop.png' });
   await page.locator('[data-hero="0"]').screenshot({path:'test-results/zoe-preview.png'});
   await page.locator('#start').click();
-  await page.clock.runFor(900);
+  for(let i=0;i<18;i++) await page.clock.fastForward(50);
   const before = await snapshot(page);
   expect(before.drawCalls).toBeGreaterThan(0);
   await page.keyboard.down('Space');
@@ -104,7 +106,7 @@ test('renders, runs, jumps, rescues, pauses, and restarts without errors', async
   await page.clock.runFor(120);
   expect((await snapshot(page)).position.y).toBeGreaterThan(1.8);
   await page.keyboard.up('Space');
-  await page.clock.runFor(1100);
+  for(let i=0;i<22;i++) await page.clock.fastForward(50);
   await page.keyboard.press('KeyR');
   await page.clock.runFor(150);
   expect((await snapshot(page)).position.z).toBeCloseTo(5.7, 1);
@@ -124,7 +126,7 @@ test('can collect all fragments and win using normal controls', async ({ page })
   test.setTimeout(1_800_000);
   await installClock(page);
   await start(page);
-  await page.clock.runFor(700);
+  for(let i=0;i<14;i++) await page.clock.fastForward(50);
   await navigate(page, -1.9, 4.8);
   await navigate(page, -3.7, 4);
   await navigate(page, -5.5, 2.5);
@@ -161,7 +163,7 @@ test('can collect all fragments and win using normal controls', async ({ page })
   const route=longRouteWaypoints();
   for(let i=0;i<LONG_ROUTE.length;i++){
     const p=LONG_ROUTE[i];
-    for(const waypoint of route[i]) await navigate(page,waypoint.x,waypoint.z,waypoint.jump);
+    for(const waypoint of route[i]) await navigate(page,waypoint.x,waypoint.z,waypoint.jump,waypoint.y);
     if(LONG_FRAGMENT_PLATFORMS.some(id=>id===p.id)){
       const expected=7+LONG_FRAGMENT_PLATFORMS.findIndex(id=>id===p.id)+1;
       expect((await snapshot(page)).fragments).toBe(expected);

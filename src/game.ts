@@ -324,7 +324,9 @@ export class Game {
         if (this.health <= 0) this.respawn(true);
       }
     });
-    if (p.y < -10) this.respawn(true);
+    // Return promptly after falling below every nearby landing, even high above the valley.
+    const landingBelow=floorAt(this.platforms,p.x,p.z,p.y+0.05);
+    if (p.y < -10 || (p.y < this.checkpoint.y-7 && this.player.velocity.y < -10 && landingBelow===null)) this.respawn(true);
     if (
       this.visuals.star.visible &&
       this.fragments.size === FRAGMENT_TOTAL &&
@@ -427,6 +429,7 @@ export class Game {
     Object.assign(this.player, createBody(this.checkpoint));
     this.player.platformId = this.platforms.find(p=>Math.abs(p.y-this.checkpoint.y)<.01 && Math.abs(p.x-this.checkpoint.x)<=p.width/2 && Math.abs(p.z-this.checkpoint.z)<=p.depth/2)?.id ?? 'home';
     this.invincible = 1.5;
+    this.bubbleLife=0; this.bubble.visible=false;
     this.burst(this.checkpoint, '#fff1c7', 20);
     this.ui.toast(
       hurt

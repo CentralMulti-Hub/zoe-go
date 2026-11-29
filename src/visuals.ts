@@ -822,7 +822,7 @@ export function renderMenuArt(world:WorldVisuals):void {
   });
   for(let i=1;i<positions.length;i++){const a=positions[i-1],b=positions[i];for(let j=1;j<9;j++){const t=j/9;ball(map,'#ffe79b',a[0]+(b[0]-a[0])*t,.10,a[1]+(b[1]-a[1])*t,.115);}}
   const mapCamera=new THREE.OrthographicCamera(-11.6,11.6,6.45,-6.45,.1,100);mapCamera.position.set(0,23,16);mapCamera.lookAt(0,0,0);mapCamera.updateMatrixWorld(true);
-  positions.forEach(([x,z],i)=>{const anchor=new THREE.Vector3(x,0,z+1.65).project(mapCamera);const node=document.querySelector<HTMLElement>('.node-'+i);if(node){node.style.setProperty('--map-x',((anchor.x+1)*50)+'%');node.style.setProperty('--map-y',((1-anchor.y)*50)+'%');}});
+  positions.forEach(([x,z],i)=>{const anchor=new THREE.Vector3(x,0,z+1.65).project(mapCamera);const node=document.querySelector<HTMLElement>('.node-'+i);if(node){node.style.setProperty('--map-x',THREE.MathUtils.clamp((anchor.x+1)*50,13,87)+'%');node.style.setProperty('--map-y',THREE.MathUtils.clamp((1-anchor.y)*50,12,76)+'%');}});
   renderer.setSize(1440,800,false);renderer.render(map,mapCamera);mapCanvas.getContext('2d')!.drawImage(renderer.domElement,0,0,1440,800);
   map.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});
   renderer.shadowMap.enabled=shadows;renderer.setPixelRatio(ratio);renderer.setSize(priorSize.x,priorSize.y,false);
