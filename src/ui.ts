@@ -28,16 +28,16 @@ export class UI {
         node.classList.toggle('found', fragments.has(i)),
       );
       element('objective').textContent =
-        fragments.size === 3 ? 'Claim the summit star!' : 'Find the 3 star fragments';
+        fragments.size === 3 ? 'Conquiste a estrela do vale!' : 'Encontre os 3 fragmentos';
       element('mission-hint').textContent =
         fragments.size === 3
-          ? 'The star is waiting at the very top.'
-          : 'Follow the gold coins. Go a little higher.';
+          ? 'A estrela espera por você no topo.'
+          : 'Siga as moedas e explore o alto das plataformas.';
       this.lastFragments = fragments.size;
     }
     if (health !== this.lastHealth) {
       element('hearts').textContent = '♥ '.repeat(health) + '♡ '.repeat(3 - health);
-      element('hearts').setAttribute('aria-label', `${health} hearts`);
+      element('hearts').setAttribute('aria-label', `${health} corações`);
       this.lastHealth = health;
     }
     if (Math.floor(elapsed) !== this.lastSecond) {
@@ -58,7 +58,7 @@ export class UI {
   }
   sound(muted: boolean): void {
     element('sound').classList.toggle('sound-on', !muted);
-    element('sound').setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+    element('sound').setAttribute('aria-label', muted ? 'Ativar som' : 'Desativar som');
   }
   win(coins: number, elapsed: number): void {
     element('win-coins').textContent = `${coins} / 15`;
@@ -69,8 +69,8 @@ export class UI {
       best = stored > 0 ? stored : null;
       if (!best || elapsed < best) {
         localStorage.setItem('pocket-peak-best', String(elapsed));
-        element('best-time').textContent = 'A new personal best. Nice little adventure!';
-      } else element('best-time').textContent = `Personal best · ${formatTime(best)}`;
+        element('best-time').textContent = 'Novo recorde! Excelente aventura!';
+      } else element('best-time').textContent = `Seu recorde · ${formatTime(best)}`;
     } catch {
       element('best-time').textContent = '';
     }

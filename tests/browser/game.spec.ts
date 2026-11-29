@@ -25,6 +25,8 @@ async function snapshot(page: Page): Promise<Snapshot> {
 async function start(page: Page): Promise<void> {
   await page.goto('/');
   await expect(page.locator('#start')).toBeVisible();
+  await expect(page).toHaveTitle(/Zoe GO!/);
+  await expect(page.locator('#intro')).toContainText('Vale da Vovó');
   await page.locator('#start').click();
   await expect(page.locator('#hud')).toBeVisible();
 }

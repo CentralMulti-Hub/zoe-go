@@ -84,7 +84,7 @@ export class Game {
     onClick('explore', () => {
       this.mode = 'exploring';
       this.ui.closeWin();
-      this.ui.toast('Stay curious. There may be a few coins left.');
+      this.ui.toast('Continue explorando! Ainda pode haver moedas escondidas.');
     });
     window.addEventListener('resize', () => this.resize());
     document.addEventListener('visibilitychange', () => {
@@ -98,7 +98,7 @@ export class Game {
       event.preventDefault();
       this.mode = 'paused';
       this.ui.error(
-        'The graphics connection took a break. Reload the page to start a fresh adventure.',
+        'A conexão gráfica foi interrompida. Recarregue a página para jogar novamente.',
       );
     });
     this.resize();
@@ -141,7 +141,7 @@ export class Game {
     this.particles = [];
     this.ui.start();
     this.ui.update(0, this.fragments, this.health, 0);
-    this.ui.toast('Hello, Pip! Hold jump to go higher. Tap again for a double jump.');
+    this.ui.toast('Bem-vindo ao Vale da Vovó! Segure o salto para ir mais alto. Pressione de novo para o salto duplo.');
     (document.activeElement as HTMLElement | null)?.blur();
   }
   togglePause(): void {
@@ -216,7 +216,7 @@ export class Game {
       this.questionUsed = true;
       this.audio.effect('coin');
       this.collectCoin(14);
-      this.ui.toast('A little surprise! Jump on top to reach it, too.');
+      this.ui.toast('Surpresa! Pule sobre o bloco para alcançar novos lugares.');
     }
     const p = this.player.position;
     const center = { x: p.x, y: p.y + 0.65, z: p.z };
@@ -231,16 +231,16 @@ export class Game {
         this.burst(fragment.position, '#ffda6c', 24);
         if (i === 2) {
           this.checkpoint = { x: -1.9, y: 4.2, z: -5.7 };
-          this.ui.toast('Summit checkpoint! The top is just one more hop.');
+          this.ui.toast('Ponto de retorno ativado! O topo está logo ali.');
         } else
           this.ui.toast(
             i === 0
-              ? 'Garden fragment! Two more little adventures await.'
-              : 'Sky-garden fragment! What a lovely little detour.',
+              ? 'Fragmento do jardim encontrado!'
+              : 'Fragmento do jardim suspenso encontrado!',
           );
         if (this.fragments.size === 3) {
           this.visuals.star.visible = true;
-          this.ui.toast('The summit star is awake! Get to the very top.');
+          this.ui.toast('A estrela mágica despertou! Chegue ao topo.');
           this.burst(SUMMIT, '#fff0b5', 35);
         }
       }
@@ -283,7 +283,7 @@ export class Game {
         this.player.jumps = 1;
         this.audio.effect('stomp');
         this.burst({ ...enemy.position, y: enemy.position.y + 0.3 }, '#e9b779', 16);
-        this.ui.toast('Boop! A perfectly good grumbling stomp.');
+        this.ui.toast('Inimigo derrotado!');
       } else if (this.invincible <= 0) {
         this.health--;
         this.invincible = 2;
@@ -296,7 +296,7 @@ export class Game {
         this.player.velocity.y = 7;
         this.player.grounded = false;
         this.player.coyote = 0;
-        this.ui.toast('Oop! Jump on their heads to give them a boop.');
+        this.ui.toast('Cuidado! Pule sobre os inimigos para derrotá-los.');
         if (this.health <= 0) this.respawn(true);
       }
     });
@@ -328,7 +328,7 @@ export class Game {
     this.burst(COINS[index], '#ffe08c', 8);
     if (this.coins.size === COIN_TOTAL) {
       this.health = 3;
-      this.ui.toast('Every last coin! A perfect little collection. Hearts refilled.');
+      this.ui.toast('Todas as moedas coletadas! Corações recuperados.');
     }
   }
   private respawn(hurt: boolean): void {
@@ -342,8 +342,8 @@ export class Game {
     this.burst(this.checkpoint, '#fff1c7', 20);
     this.ui.toast(
       hurt
-        ? 'A little tumble. Your coins and fragments are safe!'
-        : 'Back on solid ground. Deep breath, little explorer.',
+        ? 'Você caiu, mas suas moedas e fragmentos estão salvos!'
+        : 'De volta ao ponto de retorno!',
     );
   }
   private burst(point: Point, color: string, count: number, force = 1): void {

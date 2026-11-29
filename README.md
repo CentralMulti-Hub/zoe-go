@@ -1,3 +1,27 @@
+# Zoe GO!
+
+Aventura familiar em 3D baseada no Pocket Peak (MIT). Os créditos e instruções originais estão preservados abaixo.
+
+## Escopo e direção artística
+
+- PR-01: identidade inicial, português brasileiro, interface e paleta 3D. O primeiro percurso existente passa a se chamar **Vale da Vovó**. A geometria e a física permanecem as originais nesta etapa.
+- Direção artística: cartoon 3D, azul e rosa para Zoe, cores vivas. Não publicar fotografias privadas. Quatro personagens futuros: Zoe (franja e rabo de cavalo), Papai (barba, óculos), Mamis (cabelos escuros), Juju (cacheados). Modelos e animações personalizados ainda não implementados.
+- Mascote: **Z**, axolote rosa, futuro companheiro com bolhas mágicas.
+
+## Mundos planejados (não são fases implementadas)
+
+1. Vale da Vovó — exploração, jardim, cachoeiras, segredos e plataformas.
+2. Cavernas de Cristal — labirintos e precisão.
+3. Fortaleza do Sol — obstáculos e guardiões.
+4. Mar de Z — natação e resgate de peixinhos.
+5. Ilha do Ritmo — música e dança.
+6. Arena das Estrelas — ginástica: escalar cordas, atravessar pontes suspensas e traves de equilíbrio, saltar obstáculos, argolas e aterrissagens de precisão. Dificuldade crescente e pontos de retorno; teclado, Xbox e toque.
+7. Palácio das Nuvens — desafios avançados e final.
+
+Meta futura: múltiplas fases por mundo, 5–10 minutos por fase principal, quatro personagens selecionáveis e cooperativo local para dois. Recursos futuros só devem ser considerados entregues após implementação e teste.
+
+## Documentação original
+
 # Pocket Peak ✦
 
 **One tiny island. One big little adventure.**
