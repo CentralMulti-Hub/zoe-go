@@ -14,6 +14,11 @@ export class Input {
   onRescue = () => {};
   onMute = () => {};
   onConfirm = () => {};
+  onMenuMove = (_direction: number) => {};
+  private powerQueued = false;
+  private previousPower = false;
+  private previousMenuDirection = 0;
+  consumePower(): boolean { const queued=this.powerQueued; this.powerQueued=false; return queued; }
   orbit = 0;
   zoom = 0;
 
@@ -28,6 +33,9 @@ export class Input {
       if (event.code === 'KeyR') this.onRescue();
       if (event.code === 'KeyM') this.onMute();
       if (event.code === 'Enter') this.onConfirm();
+      if (event.code === 'KeyZ') this.powerQueued = true;
+      if (event.code === 'ArrowLeft') this.onMenuMove(-1);
+      if (event.code === 'ArrowRight') this.onMenuMove(1);
     });
     window.addEventListener('keyup', (event) => this.keys.delete(event.code));
     window.addEventListener('blur', () => this.clear());
@@ -75,6 +83,7 @@ export class Input {
     joystick.addEventListener('pointerup', release);
     joystick.addEventListener('pointercancel', release);
     joystick.addEventListener('lostpointercapture', release);
+    document.querySelector<HTMLButtonElement>('#touch-power')!.addEventListener('pointerdown',event=>{event.preventDefault();this.powerQueued=true;});
     const jumpButton = document.querySelector<HTMLButtonElement>('#touch-jump')!;
     jumpButton.addEventListener('pointerdown', (event) => {
       event.preventDefault();
@@ -94,6 +103,8 @@ export class Input {
       this.padJump = false;
       this.padRun = false;
       this.previousGamepadJump = false;
+      this.previousPower = false;
+      this.previousMenuDirection = 0;
       return;
     }
     const deadzone = (n: number) => (Math.abs(n) < 0.18 ? 0 : n);
@@ -109,6 +120,12 @@ export class Input {
     if (pause && !this.previousGamepadPause) this.onPause();
     this.previousGamepadPause = pause;
     this.padRun = pad.buttons[2]?.pressed ?? false;
+    const power=pad.buttons[1]?.pressed ?? false;
+    if(power && !this.previousPower) this.powerQueued=true;
+    this.previousPower=power;
+    const direction=Number(!!pad.buttons[15]?.pressed)-Number(!!pad.buttons[14]?.pressed);
+    if(direction && direction!==this.previousMenuDirection) this.onMenuMove(direction);
+    this.previousMenuDirection=direction;
     this.orbit += deadzone(pad.axes[2] ?? 0) * -0.025;
   }
   sample(yaw: number) {
@@ -142,6 +159,7 @@ export class Input {
   clear(): void {
     this.keys.clear();
     this.jumpQueued = false;
+    this.powerQueued = false;
     this.touchJump = false;
     this.touchX = this.touchY = 0;
   }

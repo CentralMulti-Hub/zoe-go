@@ -15,7 +15,8 @@ import {
 import type { Point } from './level';
 import { BODY, createBody, floorAt, stepPlayer } from './physics';
 import { UI, onClick } from './ui';
-import { animateHero, createWorld } from './visuals';
+import { animateHero, createWorld, HERO_NAMES } from './visuals';
+import type { HeroIndex } from './visuals';
 
 type Mode = 'intro' | 'playing' | 'paused' | 'won' | 'exploring';
 interface Particle {
@@ -42,6 +43,12 @@ export class Game {
   readonly defeated = new Set<number>();
   health = 3;
   elapsed = 0;
+  private selectedHero: HeroIndex = 0;
+  private powerCooldown = 0;
+  private bubbleLife = 0;
+  private bubbleTarget = -1;
+  private bubbleDirection = new THREE.Vector3();
+  private bubble: THREE.Mesh<THREE.SphereGeometry,THREE.MeshStandardMaterial>;
   private worldTime = 0;
   private previousFrame = 0;
   private accumulator = 0;
@@ -65,8 +72,14 @@ export class Game {
   constructor(canvas: HTMLCanvasElement) {
     this.visuals = createWorld(canvas, this.platforms);
     this.input = new Input(canvas);
+    this.bubble = new THREE.Mesh(new THREE.SphereGeometry(0.29,20,14),new THREE.MeshStandardMaterial({color:'#70dfff',emissive:'#2998ef',emissiveIntensity:0.6,transparent:true,opacity:0.78,roughness:0.18,depthWrite:false}));
+    this.bubble.visible=false; this.visuals.scene.add(this.bubble);
+    const halo=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.024,8,24),new THREE.MeshBasicMaterial({color:'#fbd3ff'})); this.bubble.add(halo);
+    document.querySelectorAll<HTMLButtonElement>('[data-hero]').forEach(button=>button.addEventListener('click',()=>{ if(this.mode==='intro') this.selectHero(Number(button.dataset.hero) as HeroIndex); }));
+    this.input.onMenuMove=(direction)=>{ if(this.mode==='intro') this.selectHero(((this.selectedHero+direction+4)%4) as HeroIndex); };
     this.ui.sound(this.audio.muted);
-    this.visuals.hero.group.position.set(SPAWN.x, SPAWN.y, SPAWN.z);
+    this.selectHero(0);
+    this.visuals.z.position.set(SPAWN.x+0.85,SPAWN.y+1.1,SPAWN.z);
     this.input.onPause = () => this.togglePause();
     this.input.onRescue = () => {
       if (this.isActive) this.respawn(false);
@@ -119,6 +132,8 @@ export class Game {
     this.elapsed = 0;
     this.invincible = 0;
     this.questionUsed = false;
+    this.powerCooldown=0; this.bubbleLife=0; this.bubble.visible=false;
+    this.updatePowerHud();
     this.checkpoint = { ...SPAWN };
     this.yaw = 0.55;
     this.zoom = 21;
@@ -126,6 +141,7 @@ export class Game {
     this.worldTime = 0;
     Object.assign(this.player, createBody(SPAWN));
     this.input.clear();
+    this.visuals.z.position.set(SPAWN.x+0.85,SPAWN.y+1.1,SPAWN.z);
     this.visuals.coins.forEach((coin) => {
       coin.visible = true;
     });
@@ -259,6 +275,7 @@ export class Game {
       this.audio.effect('bounce');
       this.burst(BOUNCE, '#fce7b5', 14);
     }
+    this.updatePower(dt);
     this.visuals.enemies.forEach((enemy, i) => {
       if (this.defeated.has(i)) return;
       const config = ENEMIES[i];
@@ -319,6 +336,65 @@ export class Game {
       this.burst(p, '#e3dfa8', 1, 0.45);
       this.dustTimer = 0.12;
     }
+  }
+  private selectHero(id: HeroIndex): void {
+    if(!this.visuals.heroes[id]) return;
+    this.selectedHero=id;
+    this.visuals.heroes.forEach((h,i)=>{h.group.visible=i===id; h.shadow.visible=i===id;});
+    this.visuals.hero=this.visuals.heroes[id];
+    const p=this.player.position;
+    this.visuals.hero.group.position.set(p.x,p.y,p.z);
+    document.querySelectorAll<HTMLButtonElement>('[data-hero]').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===id)));
+    document.getElementById('hero-name')!.textContent=HERO_NAMES[id];
+  }
+  private updatePowerHud(): void {
+    const ready=this.powerCooldown<=0;
+    const label=ready?'Z pronto':'Z recarregando';
+    document.getElementById('z-status')!.textContent=label;
+    const meter=document.getElementById('z-energy') as HTMLProgressElement;
+    meter.value=Math.max(0,1-this.powerCooldown/2);
+    const button=document.getElementById('touch-power') as HTMLButtonElement;
+    button.disabled=!ready;
+    button.setAttribute('aria-label',label);
+  }
+  private updatePower(dt: number): void {
+    this.powerCooldown=Math.max(0,this.powerCooldown-dt);
+    const p=this.player.position;
+    if(this.input.consumePower() && this.powerCooldown===0) {
+      this.powerCooldown=2; this.bubbleLife=1.25; this.bubbleTarget=-1;
+      const origin=new THREE.Vector3(p.x,p.y+0.55,p.z);
+      let nearest=6.5;
+      this.visuals.enemies.forEach((enemy,i)=>{
+        if(this.defeated.has(i))return;
+        const d=origin.distanceTo(new THREE.Vector3(enemy.position.x,enemy.position.y+0.38,enemy.position.z));
+        if(d<nearest && Math.abs(enemy.position.y-p.y)<1.4){nearest=d;this.bubbleTarget=i;}
+      });
+      this.bubble.position.copy(origin);
+      this.bubbleDirection.set(Math.sin(this.facing),0,Math.cos(this.facing));
+      this.bubble.visible=true;
+      this.burst(origin,'#91e9ff',10);
+      this.audio.effect('double');
+      this.ui.toast('Bolha mágica do Z!');
+    }
+    if(this.bubbleLife>0) {
+      this.bubbleLife-=dt;
+      const target=this.visuals.enemies[this.bubbleTarget];
+      if(target && !this.defeated.has(this.bubbleTarget)) {
+        this.bubbleDirection.set(target.position.x,target.position.y+0.38,target.position.z).sub(this.bubble.position).normalize();
+      }
+      this.bubble.position.addScaledVector(this.bubbleDirection,9*dt);
+      this.bubble.rotation.y+=dt*5;
+      this.visuals.enemies.forEach((enemy,i)=>{
+        if(this.bubbleLife<=0 || this.defeated.has(i))return;
+        const point={x:enemy.position.x,y:enemy.position.y+0.38,z:enemy.position.z};
+        if(distance(point,this.bubble.position)<0.62) {
+          this.defeated.add(i); enemy.visible=false; this.bubbleLife=0;
+          this.burst(point,'#83e8ff',20); this.audio.effect('stomp'); this.ui.toast('Z acertou o inimigo!');
+        }
+      });
+      if(this.bubbleLife<=0) this.bubble.visible=false;
+    } else this.bubble.visible=false;
+    this.updatePowerHud();
   }
   private collectCoin(index: number): void {
     if (this.coins.has(index)) return;
@@ -386,6 +462,14 @@ export class Game {
       1 + this.landingSquash * 0.5,
     );
     animateHero(hero, speed, t, this.player.grounded, v.y);
+    const companion=this.visuals.z;
+    const tx=p.x+Math.cos(this.facing)*0.80-Math.sin(this.facing)*0.36;
+    const tz=p.z-Math.sin(this.facing)*0.80-Math.cos(this.facing)*0.36;
+    companion.position.x=damp(companion.position.x,tx,9,dt);
+    companion.position.y=damp(companion.position.y,p.y+1.10+Math.sin(t*4)*0.10,10,dt);
+    companion.position.z=damp(companion.position.z,tz,9,dt);
+    companion.rotation.y=hero.group.rotation.y;
+    this.visuals.zTail.rotation.y=Math.sin(t*7)*0.35;
     hero.model.visible = this.invincible <= 0 || Math.sin(t * 35) > -0.3;
     const floor = floorAt(this.platforms, p.x, p.z, p.y + 0.2);
     hero.shadow.visible = floor !== null;
@@ -483,6 +567,9 @@ export class Game {
       health: this.health,
       elapsed: this.elapsed,
       defeated: this.defeated.size,
+      hero: HERO_NAMES[this.selectedHero],
+      zReady: this.powerCooldown<=0,
+      zBubbleActive: this.bubble.visible,
       drawCalls: this.visuals.renderer.info.render.calls,
     };
   }

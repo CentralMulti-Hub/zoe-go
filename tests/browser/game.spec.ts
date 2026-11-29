@@ -11,6 +11,9 @@ interface Snapshot {
   elapsed: number;
   defeated: number;
   drawCalls: number;
+  hero: string;
+  zReady: boolean;
+  zBubbleActive: boolean;
 }
 async function installClock(page: Page): Promise<void> {
   // Control elapsed game time so assertions also hold on software-rendered CI hosts.
@@ -169,4 +172,31 @@ test('touch controls work on a phone-sized screen', async ({ browser, baseURL })
   expect((await snapshot(page)).position.y).toBeGreaterThan(0.3);
   await page.screenshot({ path: 'test-results/game-mobile.png' });
   await context.close();
+});
+
+test('selects all four heroes and Z defeats an enemy with normal keyboard controls', async ({ page }) => {
+  await installClock(page);
+  await page.goto('/');
+  for(const name of ['Papai','Mamis','Juju','Zoe']) {
+    const button=page.getByRole('button',{name,exact:true});
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed','true');
+    expect((await snapshot(page)).hero).toBe(name);
+  }
+  await page.keyboard.press('ArrowRight');
+  expect((await snapshot(page)).hero).toBe('Papai');
+  await page.locator('#start').click();
+  await page.clock.runFor(300);
+  await page.keyboard.press('KeyZ');
+  await page.clock.runFor(100);
+  expect((await snapshot(page)).zReady).toBe(false);
+  expect((await snapshot(page)).zBubbleActive).toBe(true);
+  await page.clock.runFor(1000);
+  expect((await snapshot(page)).defeated).toBeGreaterThan(0);
+  await page.clock.runFor(1200);
+  expect((await snapshot(page)).zReady).toBe(true);
+  await page.keyboard.press('Escape');
+  await page.locator('#restart').click();
+  expect((await snapshot(page)).defeated).toBe(0);
+  expect((await snapshot(page)).zReady).toBe(true);
 });

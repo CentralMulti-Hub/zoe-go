@@ -5,8 +5,8 @@ Aventura familiar em 3D baseada no Pocket Peak (MIT). Os créditos e instruçõe
 ## Escopo e direção artística
 
 - PR-01: identidade inicial, português brasileiro, interface e paleta 3D. O primeiro percurso existente passa a se chamar **Vale da Vovó**. A geometria e a física permanecem as originais nesta etapa.
-- Direção artística: cartoon 3D, azul e rosa para Zoe, cores vivas. Não publicar fotografias privadas. Quatro personagens futuros: Zoe (franja e rabo de cavalo), Papai (barba, óculos), Mamis (cabelos escuros), Juju (cacheados). Modelos e animações personalizados ainda não implementados.
-- Mascote: **Z**, axolote rosa, futuro companheiro com bolhas mágicas.
+- Direção artística: cartoon 3D, azul e rosa para Zoe, cores vivas. Não publicar fotografias privadas. Quatro personagens futuros: Zoe (franja e rabo de cavalo), Papai (barba, óculos), Mamis (cabelos escuros), Juju (cacheados). PR-02 inclui uma primeira versão dos quatro modelos procedurais articulados, com seleção antes da partida, cores e acessórios distintos. Não são modelos cinematográficos ou retratos fiéis; refinamento artístico e validação visual permanecem pendentes.
+- Mascote: **Z**, axolote rosa, companheiro 3D com bolhas mágicas, seleção de alvo próximo e recarga de dois segundos. Tecla Z, botão B no Xbox e botão Z por toque. O modo cooperativo ainda não foi implementado.
 
 ## Mundos planejados (não são fases implementadas)
 

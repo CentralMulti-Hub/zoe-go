@@ -38,6 +38,12 @@
         <p class="intro-detail">
           Explore as ilhas, salte entre plataformas, encontre os três fragmentos e conquiste a estrela do vale.
         </p>
+        <div class="hero-picker" role="group" aria-label="Escolha seu personagem">
+          <button type="button" data-hero="0" aria-pressed="true">Zoe</button>
+          <button type="button" data-hero="1" aria-pressed="false">Papai</button>
+          <button type="button" data-hero="2" aria-pressed="false">Mamis</button>
+          <button type="button" data-hero="3" aria-pressed="false">Juju</button>
+        </div>
         <button id="start" class="primary-button">JOGAR <span>↗</span></button>
         <div class="start-hint"><kbd>W A S D</kbd> mover <span>·</span> <kbd>ESPAÇO</kbd> pular</div>
       </section>
@@ -64,15 +70,17 @@
           </div>
           <div id="hearts" class="hearts" aria-label="3 corações">♥ ♥ ♥</div>
           <div id="timer" class="timer">0:00</div>
+          <div class="hero-power"><strong id="hero-name">Zoe</strong><span id="z-status">Z pronto</span><progress id="z-energy" max="1" value="1" aria-label="Energia do Z"></progress></div>
         </div>
         <div class="bottom-bar">
           <span><kbd>WASD / ↑↓←→</kbd> Mover <kbd>ESPAÇO</kbd> Pular ×2 <kbd>SHIFT</kbd> Correr</span
-          ><span><kbd>Q E</kbd> Câmera <kbd>R</kbd> Resgate <kbd>ESC</kbd> Pausa</span>
+          ><span><kbd>Q E</kbd> Câmera <kbd>R</kbd> Resgate <kbd>Z</kbd> Bolha <kbd>ESC</kbd> Pausa</span>
         </div>
         <div id="touch-controls" class="touch-controls">
           <div id="joystick" class="joystick" aria-label="Controle de movimento">
             <div id="stick"></div>
           </div>
+          <button id="touch-power" aria-label="Z pronto">Z<small>BOLHA</small></button>
           <button id="touch-jump" aria-label="Pular">PULAR<small>×2</small></button>
         </div>
       </section>
@@ -85,7 +93,7 @@
           <button id="resume" class="primary-button">CONTINUAR <span>↗</span></button
           ><button id="restart" class="text-button">Reiniciar fase</button>
           <p class="control-note">
-            Arraste para girar a câmera · Role para aproximar<br />Xbox: analógico para mover, A para pular, X para correr
+            Arraste para girar a câmera · Role para aproximar<br />Xbox: analógico para mover, A para pular, X para correr, B para bolha do Z
           </p>
         </div>
       </section>

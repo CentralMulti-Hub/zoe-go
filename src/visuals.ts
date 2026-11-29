@@ -118,6 +118,8 @@ function starGeometry(radius: number, points = 5): THREE.ExtrudeGeometry {
     bevelThickness: radius * 0.07,
   });
 }
+export const HERO_NAMES = ['Zoe', 'Papai', 'Mamis', 'Juju'] as const;
+export type HeroIndex = 0 | 1 | 2 | 3;
 export interface HeroVisual {
   group: THREE.Group;
   model: THREE.Group;
@@ -132,6 +134,9 @@ export interface WorldVisuals {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   hero: HeroVisual;
+  heroes: HeroVisual[];
+  z: THREE.Group;
+  zTail: THREE.Group;
   coins: THREE.Group[];
   fragments: THREE.Group[];
   star: THREE.Group;
@@ -143,7 +148,13 @@ export interface WorldVisuals {
   dustGeometry: THREE.IcosahedronGeometry;
 }
 
-function makeHero(scene: THREE.Scene): HeroVisual {
+function makeHero(scene: THREE.Scene, id: HeroIndex): HeroVisual {
+  const outfit = [
+    { shirt:'#ff438e', pants:'#2584e2', shoes:'#307adf', skin:'#c78b61', hair:'#38252b', accent:'#ffdb55' },
+    { shirt:'#247bd8', pants:'#c89a5c', shoes:'#254e8d', skin:'#b97b50', hair:'#2a2024', accent:'#edb94b' },
+    { shirt:'#ffd337', pants:'#668743', shoes:'#f2f0de', skin:'#c68c63', hair:'#342329', accent:'#ef74ba' },
+    { shirt:'#9854df', pants:'#5947ac', shoes:'#7e43ce', skin:'#c88b60', hair:'#37232d', accent:'#ffcf43' },
+  ][id];
   const group = new THREE.Group(),
     model = new THREE.Group();
   group.add(model);
@@ -152,41 +163,71 @@ function makeHero(scene: THREE.Scene): HeroVisual {
     const pivot = new THREE.Group();
     pivot.position.set(x, 0.42, 0);
     model.add(pivot);
-    box(pivot, palette.teal, 0, -0.12, 0, 0.21, 0.3, 0.24);
-    box(pivot, '#815840', 0, -0.32, 0.07, 0.25, 0.18, 0.37);
+    box(pivot, outfit.pants, 0, -0.12, 0, 0.21, 0.3, 0.24);
+    box(pivot, outfit.shoes, 0, -0.30, 0.07, 0.26, 0.18, 0.37, 0.08);
+    box(pivot, '#fff6eb', 0, -0.375, 0.07, 0.27, 0.055, 0.38, 0.025);
     return pivot;
   };
   const leftLeg = leg(-0.14),
     rightLeg = leg(0.14);
-  ball(model, palette.blue, 0, 0.65, 0, 0.34, 0.95, 1, 0.72);
-  box(model, palette.teal, 0, 0.63, 0.24, 0.3, 0.24, 0.08, 0.025);
-  for (const x of [-0.105, 0.105]) ball(model, palette.gold, x, 0.71, 0.29, 0.032);
+  ball(model, outfit.shirt, 0, 0.65, 0, 0.34, id === 1 ? 1.1 : 0.95, 1, 0.76);
+  box(model, outfit.pants, 0, 0.48, 0.02, 0.43, 0.12, 0.37, 0.045);
+  box(model, id === 0 ? '#2889e8' : outfit.accent, 0, 0.67, -0.25, 0.43, 0.44, 0.23, 0.09);
+  for (const x of [-0.19, 0.19]) box(model, outfit.accent, x, 0.71, 0.216, 0.064, 0.26, 0.06, 0.02);
+  const emblem = mesh(starGeometry(0.095), outfit.accent, model, 0, 0.67, 0.266);
+  emblem.scale.z = 0.5;
   const arm = (x: number) => {
     const pivot = new THREE.Group();
     pivot.position.set(x, 0.78, 0);
     model.add(pivot);
-    ball(pivot, palette.blue, 0, -0.12, 0, 0.13, 0.85, 1.5, 0.85);
-    ball(pivot, palette.cream, 0, -0.29, 0.015, 0.13);
+    ball(pivot, outfit.shirt, 0, -0.10, 0, 0.13, 0.85, 1.25, 0.85);
+    ball(pivot, outfit.skin, 0, -0.25, 0.015, 0.115, 0.84, 1.45, 0.84);
+    box(pivot, outfit.accent, 0, -0.31, 0, 0.19, 0.055, 0.19, 0.025);
+    ball(pivot, outfit.skin, 0, -0.35, 0.02, 0.105);
     return pivot;
   };
   const leftArm = arm(-0.34),
     rightArm = arm(0.34);
-  ball(model, '#f6d0a2', 0, 1.04, 0.01, 0.29, 1, 1.05, 0.94);
-  ball(model, '#d69e70', -0.27, 1.05, 0.01, 0.065);
-  ball(model, '#d69e70', 0.27, 1.05, 0.01, 0.065);
+  ball(model, outfit.skin, 0, 1.06, 0.01, 0.31, 1, 1.05, 0.94);
+  ball(model, outfit.skin, -0.29, 1.05, 0.01, 0.069);
+  ball(model, outfit.skin, 0.29, 1.05, 0.01, 0.069);
   for (const x of [-0.1, 0.1]) {
     ball(model, '#fff9e5', x, 1.08, 0.254, 0.072, 0.78, 1.1, 0.3);
     ball(model, palette.dark, x, 1.08, 0.277, 0.04, 0.7, 1.25, 0.4);
   }
-  ball(model, '#edb78b', 0, 1.0, 0.29, 0.075, 1, 0.8, 0.8);
-  ball(model, '#865635', 0, 1.2, -0.12, 0.25, 1, 0.6, 0.8);
-  ball(model, palette.red, 0, 1.27, -0.015, 0.33, 1, 0.6, 1);
-  box(model, palette.red, 0, 1.23, 0.24, 0.45, 0.07, 0.33);
-  ball(model, palette.cream, 0, 1.32, 0.266, 0.078, 1, 1, 0.25);
-  const scarf = box(model, palette.gold, 0, 0.85, 0, 0.42, 0.1, 0.32, 0.025);
-  scarf.rotation.z = 0.05;
-  const tail = box(model, palette.gold, 0.16, 0.73, -0.19, 0.12, 0.26, 0.06, 0.025);
-  tail.rotation.z = -0.25;
+  ball(model, outfit.skin, 0, 1.015, 0.31, 0.073, 1, 0.8, 0.8);
+  // Individual hair, face and accessories on the original articulated body.
+  ball(model, outfit.hair, 0, 1.21, -0.075, 0.32, 1, 0.70, 0.95);
+  if (id === 0) {
+    for (let n=0;n<7;n++) ball(model, outfit.hair, (n-3)*0.078, 1.225-Math.abs(n-3)*0.009, 0.227, 0.077, 0.86, 1.35, 0.7);
+    ball(model, outfit.hair, 0, 1.15, -0.32, 0.22, 0.9, 1.65, 0.9);
+    ball(model, '#ff4b9e', 0, 1.37, -0.23, 0.115, 1.3, 0.6, 0.8);
+    mesh(starGeometry(0.075), '#ffdf55', model, -0.23, 1.29, 0.23);
+  } else if (id === 1) {
+    for (let n=0;n<5;n++) ball(model,outfit.hair,(n-2)*0.095,1.31+Math.cos(n)*0.035,0.085,0.13,0.88,0.92,1.3);
+    ball(model,outfit.hair,0,0.933,0.195,0.24,1.08,0.56,0.65);
+    ball(model,outfit.skin,0,0.991,0.326,0.104,1,0.57,0.2);
+    for (const x of [-0.115,0.115]) {
+      const rim=mesh(new THREE.TorusGeometry(0.097,0.014,8,24),'#273449',model,x,1.085,0.326);
+      rim.scale.y=0.82;
+    }
+    box(model,'#273449',0,1.085,0.34,0.064,0.022,0.022,0.006);
+  } else if (id === 2) {
+    for (const x of [-1,1]) for(let n=0;n<5;n++) ball(model,outfit.hair,x*(0.23+0.02*Math.sin(n)),1.2-n*0.115,-0.13-n*0.035,0.145,0.83,1.2,1);
+    for (const x of [-0.3,0.3]) mesh(new THREE.TorusGeometry(0.052,0.012,8,18),'#ffd34d',model,x,1.0,0.065);
+  } else {
+    for(let n=0;n<13;n++) {const a=n*Math.PI*2/13; ball(model,outfit.hair,Math.cos(a)*0.28,1.18+Math.sin(a)*0.235,-0.075,0.12);}
+    for(let n=0;n<5;n++) ball(model,outfit.hair,(n-2)*0.11,1.27,0.19,0.108);
+    for(const x of [-0.3,0.3]) {ball(model,'#8847dd',x,1.08,-0.015,0.115,0.65,1.1,1);ball(model,'#ffda4a',x*1.11,1.08,-0.015,0.059,0.35,1,1);}
+    const band=mesh(new THREE.TorusGeometry(0.32,0.035,8,32,Math.PI),'#b77af1',model,0,1.13,-0.02); band.rotation.z=0;
+  }
+  // Expressive face: warm smile and cheek highlights.
+  for(const x of [-0.105,0.105]) {
+    ball(model,'#392c31',x,1.08,0.288,0.043,0.85,1.18,0.55);
+    ball(model,'#fff8ed',x-0.012,1.102,0.31,0.014);
+  }
+  const smile=mesh(new THREE.TorusGeometry(0.057,0.012,8,20,Math.PI),'#713d36',model,0,0.975,0.32);
+  smile.rotation.z=Math.PI;
   const shadow = new THREE.Mesh(
     new THREE.CircleGeometry(0.45, 24),
     new THREE.MeshBasicMaterial({
@@ -595,12 +636,33 @@ export function createWorld(canvas: HTMLCanvasElement, platforms: Platform[]): W
     );
     pebble.rotation.z = a;
   }
-  const hero = makeHero(scene);
+  const heroes = ([0,1,2,3] as const).map(id => makeHero(scene,id));
+  const hero = heroes[0];
+  heroes.slice(1).forEach(h => { h.group.visible=false; h.shadow.visible=false; });
+  const z = new THREE.Group(); scene.add(z);
+  const zTail = new THREE.Group(); zTail.position.set(0,0,-0.20); z.add(zTail);
+  ball(zTail,'#f47bac',0,0,-0.18,0.18,0.62,0.65,1.8);
+  ball(z,'#ff9bca',0,0,0,0.24,1,0.73,1.15);
+  ball(z,'#ffc3df',0,0.09,0.21,0.25,1.2,0.9,0.95);
+  for(const side of [-1,1]) {
+    for(let n=0;n<3;n++) {
+      const gill=ball(z,'#f04996',side*(0.27+n*0.035),0.24-n*0.13,0.16,0.10,1.45,0.52,0.65);
+      gill.rotation.z=side*(0.5-n*0.6);
+    }
+    ball(z,'#33233f',side*0.105,0.12,0.421,0.066,0.88,1.15,0.4);
+    ball(z,'#ffffff',side*0.105-0.018,0.145,0.444,0.019);
+    ball(z,'#ff82b8',side*0.16,0.028,0.408,0.05,1,0.53,0.25);
+    for(const zz of [-0.09,0.10]) ball(z,'#ffacd1',side*0.18,-0.16,zz,0.073,1.35,0.65,0.9);
+  }
+  const mouth=mesh(new THREE.TorusGeometry(0.055,0.012,8,20,Math.PI),'#9e3b68',z,0,0.035,0.444); mouth.rotation.z=Math.PI;
+  ball(z,'#2587eb',0,0.29,0.16,0.19,1.22,0.53,1);
+  box(z,'#2587eb',0,0.263,0.32,0.31,0.047,0.22,0.022);
+  mesh(starGeometry(0.056),'#ffd54f',z,0,0.32,0.335);
   batchScenery(
     scene,
     new Set<THREE.Object3D>([
-      hero.group,
-      hero.shadow,
+      ...heroes.flatMap(h=>[h.group,h.shadow]),
+      z,
       ...coins,
       ...fragments,
       star,
@@ -616,6 +678,9 @@ export function createWorld(canvas: HTMLCanvasElement, platforms: Platform[]): W
     scene,
     camera,
     hero,
+    heroes,
+    z,
+    zTail,
     coins,
     fragments,
     star,

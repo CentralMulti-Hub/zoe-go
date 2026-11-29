@@ -918,3 +918,16 @@ body:not(.playing) #app { background:linear-gradient(90deg,#082e61eb 0%,#0b468ca
  .intro-detail,.start-hint,.intro-footer { display:none; }
  .intro .primary-button { margin-top:8px; }
 }
+
+/* Shared 3D hero picker and Z HUD. */
+.hero-picker{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;pointer-events:auto}
+.hero-picker button{border:1px solid #9cd8ff;background:#124e97;color:#fff;border-radius:12px;padding:9px 12px;font-weight:800;min-height:40px}
+.hero-picker button[aria-pressed=true]{background:linear-gradient(#ffe97a,#ffb519);border:2px solid #fff5b8;color:#663707;box-shadow:0 3px #a55a16}
+.hero-power{margin-top:8px;padding:8px 11px;border:1px solid #99e0ff;background:#123f78e8;border-radius:12px;color:#fff;display:grid;gap:4px;font-size:11px;text-align:right}
+.hero-power strong{color:#ffd963;font-size:13px}
+.hero-power progress{height:7px;width:100%;accent-color:#ff80c8}
+#touch-power{position:absolute;right:100px;bottom:22px;width:60px;height:60px;border:2px solid #b7f1ff;border-radius:50%;background:linear-gradient(#59ceff,#1b78c5);color:#fff;box-shadow:0 4px #154a91;font-size:24px;font-weight:900;touch-action:none}
+#touch-power small{display:block;font-size:8px}
+#touch-power:disabled{opacity:.55;cursor:default}
+@media(max-width:650px){.hero-picker{margin-bottom:8px;gap:5px}.hero-picker button{min-height:36px;padding:6px 10px;font-size:12px}.hero-power{font-size:9px;max-width:115px}.hero-power strong{font-size:11px}.intro .primary-button{margin-top:8px}.intro{bottom:9%}}
+@media(max-height:480px) and (max-width:1000px){.hero-picker button{min-height:30px;padding:4px 8px;font-size:11px}.hero-picker{margin-bottom:4px}.intro .primary-button{min-height:38px}}
