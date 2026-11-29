@@ -885,3 +885,36 @@ kbd {
     transition: none !important;
   }
 }
+
+/* Zoe GO! identity; preserve the original responsive layout and game input. */
+:root { color:#fff; background:#126ab3; }
+body:not(.playing) #app { background:linear-gradient(90deg,#082e61eb 0%,#0b468caa 32%,transparent 65%); }
+.brand { color:#fff; text-shadow:0 2px 3px #10386a; font-size:16px; letter-spacing:1px; }
+.brand-mark { background:linear-gradient(#ffdf58,#ff9b00); color:#fff; border:2px solid #fff0b4; box-shadow:0 3px #b75a13; }
+.edition,.intro-footer,.start-hint,.intro-detail,.world-label { color:#e6f6ff; opacity:1; text-shadow:0 1px 5px #13467b; }
+.intro h1 { font-style:italic; font-weight:900; color:#fff; line-height:.94; letter-spacing:-.06em; paint-order:stroke fill; -webkit-text-stroke:9px #e82b15; text-shadow:0 7px #a62a16,0 10px #ffbd15,0 0 22px #ffe083; }
+.intro h1 > span { color:#fff; text-shadow:inherit; }
+.intro h1 > i { color:#ffe24b; -webkit-text-stroke:0; text-shadow:0 2px #a75b0b; }
+.intro-copy { color:#fff; text-shadow:0 2px 4px #12376e; }
+.primary-button { background:linear-gradient(#fff076 0%,#ffc522 48%,#f49a00 100%); border:2px solid #fff1ae; border-radius:22px; color:#68320c; box-shadow:0 5px #b85b12,0 8px 18px #15335a66; font-weight:900; letter-spacing:.03em; }
+.primary-button:hover { box-shadow:0 7px #b85b12,0 9px 18px #15335a66; }
+.primary-button:active { box-shadow:0 2px #b85b12; }
+.icon-button { background:linear-gradient(#318fdd,#074785); color:white; border:2px solid #8edbff; box-shadow:0 3px #062d60; }
+.icon-button:hover { background:#207fca; }
+.sound-slash { background:#fff; }
+.mission,.coin-score,.modal-card { background:linear-gradient(145deg,#154c91f5,#07356cf5); border:2px solid #9ee3ff; color:#fff; border-radius:20px; box-shadow:0 4px 0 #092c59aa; }
+.mission small,.modal-card p,.text-button,.best-time { color:#e1efff; }
+.hearts { color:#ff76b4; text-shadow:0 2px 2px #7c2052; }
+.timer,.bottom-bar { color:#fff; text-shadow:0 1px 4px #143f64; }
+#touch-jump { background:linear-gradient(#ff79b7,#ba3281); border-color:#ffdcf0; box-shadow:0 5px #79265c; }
+@media(max-width:650px) {
+ body:not(.playing) #app { background:linear-gradient(0deg,#082e61f5 0%,#0c468aa0 36%,transparent 72%); }
+ .intro h1 {-webkit-text-stroke:5px #e82b15; font-size:clamp(44px,15vw,76px); }
+ .intro .primary-button { font-size:16px; min-height:52px; }
+}
+@media(max-height:480px) and (max-width:1000px) {
+ .intro { top:48%; bottom:auto; transform:translateY(-40%); left:6%; width:42%; padding:0; }
+ .intro h1 { font-size:clamp(43px,10vh,68px); margin:10px 0; }
+ .intro-detail,.start-hint,.intro-footer { display:none; }
+ .intro .primary-button { margin-top:8px; }
+}

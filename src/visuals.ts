@@ -5,11 +5,11 @@ import { BOUNCE, COINS, ENEMIES, FRAGMENTS, SUMMIT } from './level';
 import type { Platform } from './level';
 
 const palette = {
-  grass: '#90bd69',
-  grassTop: '#a7cd7e',
-  grassDark: '#6e9f59',
-  earth: '#d5aa7c',
-  rock: '#c6956b',
+  grass: '#60b83d',
+  grassTop: '#93d94d',
+  grassDark: '#388e48',
+  earth: '#cc8b4b',
+  rock: '#ac663c',
   cream: '#fff3ce',
   teal: '#37786c',
   dark: '#244b3f',
@@ -23,7 +23,7 @@ function material(color: string, metalness = 0): THREE.MeshStandardMaterial {
   if (!materials.has(key))
     materials.set(
       key,
-      new THREE.MeshStandardMaterial({ color, roughness: 0.82, metalness, flatShading: true }),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.58, metalness, flatShading: false }),
     );
   return materials.get(key)!;
 }
@@ -403,10 +403,10 @@ export function createWorld(canvas: HTMLCanvasElement, platforms: Platform[]): W
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.25;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#c8e7db');
-  scene.fog = new THREE.Fog('#c8e7db', 55, 105);
+  scene.background = new THREE.Color('#69c7ff');
+  scene.fog = new THREE.Fog('#69c7ff', 55, 105);
   const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 160);
-  scene.add(new THREE.HemisphereLight('#fff8db', '#779f91', 2.4));
+  scene.add(new THREE.HemisphereLight('#fff8db', '#5c9ad1', 2.4));
   const sun = new THREE.DirectionalLight('#fff0cc', 3);
   sun.position.set(-10, 22, 12);
   sun.castShadow = true;
@@ -439,7 +439,7 @@ export function createWorld(canvas: HTMLCanvasElement, platforms: Platform[]): W
     const x = Math.cos(angle) * radius,
       z = Math.sin(angle) * radius;
     if ((z < -0.6 && Math.abs(x) < 5.8) || Math.hypot(x + 5.9, z - 1.5) < 1) continue;
-    flower(scene, x, 0.04, z, ['#fff3ce', '#e99e87', '#f6d779'][i % 3], 0.09 + random() * 0.07);
+    flower(scene, x, 0.04, z, ['#fff3ce', '#ff72a7', '#ffd84a'][i % 3], 0.09 + random() * 0.07);
   }
   for (let i = 0; i < 24; i++) {
     const angle = random() * Math.PI * 2,
