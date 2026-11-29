@@ -405,3 +405,27 @@ export function animatePlatforms(platforms: Platform[], time: number): void {
   const ferry = platforms.find((p) => p.id === 'ferry');
   if (ferry) ferry.x = 8.45 + Math.sin(time * 0.8) * 0.65;
 }
+
+export interface RouteWaypoint extends Point { jump: boolean }
+/** Test route mirrors a player walking to the edge and jumping to a safe landing area.
+ * Does not change the level, grant items, or bypass player physics. */
+export function longRouteWaypoints(): RouteWaypoint[][] {
+  let prior: Platform = PLATFORMS.find(p=>p.id==='sky-garden')!;
+  return LONG_ROUTE.map(p=>{
+    const dx=p.x-prior.x,dz=p.z-prior.z,dist=Math.hypot(dx,dz);
+    const ux=dx/dist,uz=dz/dist;
+    const exit=Math.min(Math.abs(ux)>1e-6?prior.width/2/Math.abs(ux):Infinity,Math.abs(uz)>1e-6?prior.depth/2/Math.abs(uz):Infinity);
+    const entry=Math.min(Math.abs(ux)>1e-6?p.width/2/Math.abs(ux):Infinity,Math.abs(uz)>1e-6?p.depth/2/Math.abs(uz):Infinity);
+    const needsJump=p.y>prior.y+.06 || dist>exit+entry+.06;
+    const route:RouteWaypoint[]=[];
+    if(needsJump){
+      const a=Math.max(0,exit-.85),b=Math.max(0,entry-.85);
+      if(a>.25)route.push({x:prior.x+ux*a,y:prior.y,z:prior.z+uz*a,jump:false});
+      route.push({x:p.x-ux*b,y:p.y,z:p.z-uz*b,jump:true});
+    }
+    if(!needsJump&&dist>12)route.push({x:(p.x+prior.x)/2,y:p.y,z:(p.z+prior.z)/2,jump:false});
+    route.push({x:p.x,y:p.y,z:p.z,jump:false});
+    prior=p;
+    return route;
+  });
+}

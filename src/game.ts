@@ -483,6 +483,9 @@ export class Game {
     companion.rotation.y=hero.group.rotation.y;
     this.visuals.zTail.rotation.y=Math.sin(t*7)*0.35;
     this.visuals.waterfalls.forEach((water,i)=>{water.offset.y=(t*.62+i*.13)%1;});
+    // Follow the player with the real directional shadow camera throughout the long level.
+    this.visuals.sun.target.position.set(p.x,p.y,p.z);
+    this.visuals.sun.position.set(p.x-10,p.y+22,p.z+12);
     if(this.mode==='intro') hero.group.rotation.y=.23+Math.sin(t*.75)*.18;
     hero.model.visible = this.invincible <= 0 || Math.sin(t * 35) > -0.3;
     const floor = floorAt(this.platforms, p.x, p.z, p.y + 0.2);

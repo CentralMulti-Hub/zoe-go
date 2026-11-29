@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createBody, MOTION, stepPlayer } from '../src/physics';
 import type { MoveInput } from '../src/physics';
-import { createPlatforms, SPAWN, EXPEDITION, FRAGMENTS, FRAGMENT_TOTAL, COINS, COIN_TOTAL } from '../src/level';
+import { createPlatforms, SPAWN, EXPEDITION, FRAGMENTS, FRAGMENT_TOTAL, COINS, COIN_TOTAL, LONG_ROUTE, longRouteWaypoints } from '../src/level';
 import type { Platform } from '../src/level';
 
 const idle: MoveInput = { x: 0, z: 0, jumpPressed: false, jumpHeld: false, run: false };
@@ -143,4 +143,20 @@ describe('Vale da Vovó expansion',()=>{
   const platforms=createPlatforms();
   for(const fragment of FRAGMENTS)expect(platforms.some(p=>Math.abs(p.x-fragment.x)<=p.width/2&&Math.abs(p.z-fragment.z)<=p.depth/2&&fragment.y>p.y&&fragment.y-p.y<1.3)).toBe(true);
  });
+});
+
+it('can walk and double-jump through every new expedition landing using real fixed-step physics',()=>{
+ const platforms=createPlatforms();
+ const body=createBody({x:8.7,y:8.4,z:-46});
+ for(const [index,route] of longRouteWaypoints().entries()){
+  for(const target of route){
+   let arrived=false;
+   for(let i=0;i<1200;i++){
+    const dx=target.x-body.position.x,dz=target.z-body.position.z,d=Math.hypot(dx,dz);
+    if(d<.32&&body.grounded&&Math.abs(body.position.y-target.y)<.08){arrived=true;break;}
+    stepPlayer(body,{x:d>.12?dx/Math.max(.6,d):0,z:d>.12?dz/Math.max(.6,d):0,jumpPressed:target.jump&&(i===0||i===38),jumpHeld:target.jump&&i<100,run:false},platforms,1/120);
+   }
+   expect(arrived,`route ${LONG_ROUTE[index].id}: ${JSON.stringify(target)} -> ${JSON.stringify(body.position)}`).toBe(true);
+  }
+ }
 });

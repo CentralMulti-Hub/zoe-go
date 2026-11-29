@@ -133,6 +133,7 @@ export interface WorldVisuals {
   renderer: THREE.WebGLRenderer;
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
+  sun: THREE.DirectionalLight;
   hero: HeroVisual;
   heroes: HeroVisual[];
   z: THREE.Group;
@@ -435,8 +436,10 @@ function batchScenery(scene: THREE.Scene, excluded: Set<THREE.Object3D>): void {
   const originals: THREE.Mesh[] = [];
   const collect = (object: THREE.Object3D) => {
     if (excluded.has(object)) return;
-    if (object instanceof THREE.Mesh && !Array.isArray(object.material) && !object.material.map) {
-      const key = `${object.material.id}-${object.castShadow}-${object.receiveShadow}`;
+    if (object instanceof THREE.Mesh && !Array.isArray(object.material) && !object.material.transparent) {
+      const pos=object.getWorldPosition(new THREE.Vector3());
+      // Regional batching keeps distant terrain out of the camera and shadow render passes.
+      const key = `${object.material.id}-${object.castShadow}-${object.receiveShadow}-${Math.floor(pos.x/26)}-${Math.floor(pos.z/26)}`;
       if (!batches.has(key))
         batches.set(key, {
           material: object.material,
@@ -478,7 +481,9 @@ export function createWorld(canvas: HTMLCanvasElement, platforms: Platform[]): W
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.06;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#54bfff');
+  const skyCanvas=document.createElement('canvas');skyCanvas.width=256;skyCanvas.height=512;
+  const sky=skyCanvas.getContext('2d')!;const skyGradient=sky.createLinearGradient(0,0,0,512);skyGradient.addColorStop(0,'#1677d1');skyGradient.addColorStop(.48,'#70d7ff');skyGradient.addColorStop(1,'#b4f2fa');sky.fillStyle=skyGradient;sky.fillRect(0,0,256,512);
+  scene.background=new THREE.CanvasTexture(skyCanvas);scene.background.colorSpace=THREE.SRGBColorSpace;
   scene.fog = new THREE.Fog('#83d8ff', 28, 72);
   const camera = new THREE.PerspectiveCamera(43, innerWidth / innerHeight, 0.1, 160);
   scene.add(new THREE.HemisphereLight('#fff8db', '#5c9ad1', 2.4));
@@ -497,7 +502,7 @@ export function createWorld(canvas: HTMLCanvasElement, platforms: Platform[]): W
   sun.shadow.normalBias = 0.035;
   sun.shadow.bias = -0.00015;
   sun.shadow.radius = 3;
-  scene.add(sun);
+  scene.add(sun,sun.target);
   const platformMeshes = new Map<string, THREE.Group>();
   for (const platform of platforms) platformMeshes.set(platform.id, makePlatform(scene, platform));
 
@@ -581,6 +586,12 @@ export function createWorld(canvas: HTMLCanvasElement, platforms: Platform[]): W
   }
   for(const p of platforms.filter(p=>['ravine-lookout','moon-garden','moon-tower','star-gate'].includes(p.id))){
     for(const side of [-1,1]){const x=p.x+side*p.width*.34;for(let i=0;i<3;i++){const crystal=mesh(new THREE.OctahedronGeometry(.29+i*.11),['#65dfff','#bb8bff','#fff4a3'][i],scene,x,p.y+.42+i*.22,p.z-p.depth*.26);crystal.scale.y=1.65;crystal.rotation.z=side*.12;}}
+  }
+  // Distant forested ridges form a backdrop, outside the walkable course.
+  for(let i=0;i<10;i++)for(const side of [-1,1]){
+    const z=-i*22-8,x=side*(30+(i%3)*5),y=i*2.0-5;
+    const ridge=ball(scene,['#56a9bd','#77c5be','#61a4c3'][i%3],x,y,z,5.4,1.1,2.0,1.05);ridge.castShadow=false;ridge.receiveShadow=false;
+    const cap=ball(scene,'#79c891',x,y+6.4,z,4.15,1.0,.50,1.0);cap.castShadow=false;cap.receiveShadow=false;
   }
   const flag = new THREE.Group();
   flag.position.set(SUMMIT.x - 0.8, SUMMIT.y-1.1, SUMMIT.z + 0.3);
@@ -731,6 +742,7 @@ export function createWorld(canvas: HTMLCanvasElement, platforms: Platform[]): W
     renderer,
     scene,
     camera,
+    sun,
     hero,
     heroes,
     z,

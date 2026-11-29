@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
-import { FRAGMENT_TOTAL, LONG_ROUTE, LONG_FRAGMENT_PLATFORMS, SUMMIT } from '../../src/level';
+import { FRAGMENT_TOTAL, LONG_ROUTE, LONG_FRAGMENT_PLATFORMS, SUMMIT, longRouteWaypoints } from '../../src/level';
 
 interface Snapshot {
   mode: string;
@@ -158,14 +158,10 @@ test('can collect all fragments and win using normal controls', async ({ page })
   await navigate(page, 8.7, -39.5);
   await navigate(page, 8.7, -46);
   expect((await snapshot(page)).fragments).toBe(7);
+  const route=longRouteWaypoints();
   for(let i=0;i<LONG_ROUTE.length;i++){
     const p=LONG_ROUTE[i];
-    const prior=i===0?{x:8.7,y:8.4,z:-46}:LONG_ROUTE[i-1];
-    const gap=Math.hypot(p.x-prior.x,p.z-prior.z);
-    const mustJump=p.y>prior.y+.1 || (p.kind==='grass' && prior.kind==='grass');
-    if(gap>12 && !mustJump) await navigate(page,(p.x+prior.x)/2,(p.z+prior.z)/2);
-    // Long flat crossings are traversed by normal walking, elevated ledges by double jump.
-    await navigate(page,p.x,p.z,mustJump);
+    for(const waypoint of route[i]) await navigate(page,waypoint.x,waypoint.z,waypoint.jump);
     if(LONG_FRAGMENT_PLATFORMS.some(id=>id===p.id)){
       const expected=7+LONG_FRAGMENT_PLATFORMS.findIndex(id=>id===p.id)+1;
       expect((await snapshot(page)).fragments).toBe(expected);
