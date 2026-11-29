@@ -116,8 +116,8 @@ test('renders, runs, jumps, rescues, pauses, and restarts without errors', async
   expect(errors).toEqual([]);
 });
 
-test('can collect all three fragments and win using normal controls', async ({ page }) => {
-  test.setTimeout(180_000);
+test('can collect all seven fragments and win using normal controls', async ({ page }) => {
+  test.setTimeout(360_000);
   await installClock(page);
   await start(page);
   await page.clock.runFor(700);
@@ -140,6 +140,21 @@ test('can collect all three fragments and win using normal controls', async ({ p
   await navigate(page, -2.4, -6.1, true);
   expect((await snapshot(page)).fragments).toBe(3);
   await navigate(page, 0.3, -7.4, true);
+  await navigate(page, 0.3, -12);
+  await navigate(page, 0.3, -18);
+  expect((await snapshot(page)).fragments).toBe(4);
+  await navigate(page, 0.3, -20.5);
+  await navigate(page, 0.3, -25, true);
+  expect((await snapshot(page)).fragments).toBe(5);
+  await navigate(page, 0.3, -29.2);
+  await navigate(page, 0.3, -34);
+  expect((await snapshot(page)).fragments).toBe(6);
+  await navigate(page, 4.5, -34, true);
+  await navigate(page, 8.7, -34, true);
+  await navigate(page, 8.7, -39.5);
+  await navigate(page, 8.7, -46);
+  expect((await snapshot(page)).fragments).toBe(7);
+  await navigate(page, 8.7, -49);
   await expect(page.locator('#win-screen')).toBeVisible();
   await page.screenshot({ path: 'test-results/win-desktop.png' });
   await page.locator('#explore').click();
@@ -199,4 +214,16 @@ test('selects all four heroes and Z defeats an enemy with normal keyboard contro
   await page.locator('#restart').click();
   expect((await snapshot(page)).defeated).toBe(0);
   expect((await snapshot(page)).zReady).toBe(true);
+});
+
+test('world map contains seven destinations and starts the playable world',async({page})=>{
+ await installClock(page);await page.goto('/');
+ await expect(page.locator('.hero-portrait')).toHaveCount(4);
+ await page.locator('#open-map').click();
+ await expect(page.locator('#world-map')).toBeVisible();
+ await expect(page.locator('.world-node')).toHaveCount(7);
+ await expect(page.locator('.world-node:disabled')).toHaveCount(6);
+ await page.locator('#map-play').click();
+ await expect(page.locator('#hud')).toBeVisible();
+ await expect(page.locator('#fragment-icons span')).toHaveCount(7);
 });

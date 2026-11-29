@@ -8,7 +8,7 @@ export interface Platform {
   depth: number;
   thickness: number;
   radius?: number;
-  kind?: 'island' | 'grass' | 'moving' | 'block';
+  kind?: 'island' | 'grass' | 'moving' | 'block' | 'bridge';
 }
 export interface Point {
   x: number;
@@ -17,8 +17,23 @@ export interface Point {
 }
 
 export const SPAWN: Point = { x: 0, y: 0, z: 5.7 };
-export const SUMMIT: Point = { x: 0.3, y: 6.65, z: -7.4 };
-export const COIN_TOTAL = 15;
+export const SUMMIT: Point = { x: 8.7, y: 9.5, z: -49 };
+export const FRAGMENT_TOTAL = 7;
+// The original garden is the opening area; the expedition continues north.
+export const EXPEDITION: readonly Platform[] = [
+  {id:'bridge-garden',x:0.3,y:5.55,z:-11.6,width:2.1,depth:6.1,thickness:0.35,kind:'bridge'},
+  {id:'orchard',x:0.3,y:5.55,z:-18,width:8,depth:7,thickness:2.1,kind:'grass'},
+  {id:'river-hop',x:0.3,y:6.4,z:-25,width:4.2,depth:4.3,thickness:1.8,kind:'grass'},
+  {id:'bridge-river',x:0.3,y:6.4,z:-29.2,width:1.7,depth:5.1,thickness:0.35,kind:'bridge'},
+  {id:'waterfall',x:0.3,y:6.4,z:-34,width:7,depth:5,thickness:3.1,kind:'grass'},
+  {id:'cliff-step',x:4.5,y:7.4,z:-34,width:3,depth:3.7,thickness:2.4,kind:'grass'},
+  {id:'cliff-top',x:8.7,y:8.4,z:-34,width:4.2,depth:5,thickness:3.1,kind:'grass'},
+  {id:'bridge-sky',x:8.7,y:8.4,z:-39.5,width:1.9,depth:6.5,thickness:0.35,kind:'bridge'},
+  {id:'sky-garden',x:8.7,y:8.4,z:-46,width:8,depth:7,thickness:3,kind:'grass'},
+  {id:'secret-orchard',x:-6,y:6.4,z:-18,width:3.5,depth:4,thickness:1.7,kind:'grass'},
+  {id:'secret-river',x:4.6,y:7.4,z:-25,width:2.6,depth:2.6,thickness:1.8,kind:'grass'},
+  {id:'secret-sky',x:14.4,y:9.4,z:-46,width:3,depth:4,thickness:2,kind:'grass'},
+];
 export const PLATFORMS: readonly Platform[] = [
   {
     id: 'home',
@@ -76,6 +91,7 @@ export const PLATFORMS: readonly Platform[] = [
     kind: 'moving',
   },
   { id: 'surprise', x: 2.5, y: 2.6, z: 1.4, width: 1, depth: 1, thickness: 1, kind: 'block' },
+  ...EXPEDITION,
 ];
 export const COINS: readonly Point[] = [
   { x: -1.9, y: 0.7, z: 4.8 },
@@ -93,16 +109,35 @@ export const COINS: readonly Point[] = [
   { x: 7.1, y: 0.7, z: -2.8 },
   { x: 10.8, y: 2.1, z: -2.9 },
   { x: 2.5, y: 3.45, z: 1.4 },
+  ...EXPEDITION.flatMap(p => p.kind==='bridge'
+    ? [{x:p.x,y:p.y+.7,z:p.z+1.6},{x:p.x,y:p.y+.7,z:p.z},{x:p.x,y:p.y+.7,z:p.z-1.6}]
+    : [{x:p.x-.6,y:p.y+.7,z:p.z},{x:p.x+.6,y:p.y+.7,z:p.z},{x:p.x,y:p.y+.7,z:p.z+.6},{x:p.x,y:p.y+.7,z:p.z-.6}]),
 ];
+export const COIN_TOTAL=COINS.length;
 export const FRAGMENTS: readonly Point[] = [
   { x: -5.3, y: 2.05, z: -1.7 },
   { x: 11.3, y: 2.3, z: -4.1 },
   { x: -2.4, y: 5.1, z: -6.1 },
+  { x: .3, y: 6.45, z: -18 },
+  { x: .3, y: 7.3, z: -25 },
+  { x: .3, y: 7.3, z: -34 },
+  { x: 8.7, y: 9.3, z: -46 },
 ];
+export const CHECKPOINTS: Readonly<Record<number,Point>> = {
+  2:{x:-1.9,y:4.2,z:-5.7},
+  3:{x:.3,y:5.55,z:-18},
+  4:{x:.3,y:6.4,z:-25},
+  5:{x:.3,y:6.4,z:-34},
+  6:{x:8.7,y:8.4,z:-46},
+};
 export const BOUNCE: Point = { x: -5.9, y: 0.02, z: 1.5 };
 export const ENEMIES = [
   { x: 3.8, y: 0, z: 2.3, axis: 'x' as const, distance: 1.3, speed: 0.8 },
   { x: -4.5, y: 1.15, z: -0.4, axis: 'x' as const, distance: 1.15, speed: 1 },
+  {x:2.7,y:5.55,z:-18,axis:'z' as const,distance:1.6,speed:1.1},
+  {x:-1.4,y:6.4,z:-34,axis:'z' as const,distance:1.4,speed:1.3},
+  {x:11,y:8.4,z:-46,axis:'z' as const,distance:2,speed:1.4},
+  {x:6.4,y:8.4,z:-47.5,axis:'z' as const,distance:1.1,speed:1.7},
 ];
 
 export function createPlatforms(): Platform[] {

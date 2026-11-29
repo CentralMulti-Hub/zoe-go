@@ -6,6 +6,8 @@ import {
   BOUNCE,
   COINS,
   COIN_TOTAL,
+  FRAGMENT_TOTAL,
+  CHECKPOINTS,
   createPlatforms,
   ENEMIES,
   FRAGMENTS,
@@ -15,7 +17,7 @@ import {
 import type { Point } from './level';
 import { BODY, createBody, floorAt, stepPlayer } from './physics';
 import { UI, onClick } from './ui';
-import { animateHero, createWorld, HERO_NAMES } from './visuals';
+import { animateHero, createWorld, HERO_NAMES, renderMenuArt } from './visuals';
 import type { HeroIndex } from './visuals';
 
 type Mode = 'intro' | 'playing' | 'paused' | 'won' | 'exploring';
@@ -56,7 +58,7 @@ export class Game {
   private bounceCooldown = 0;
   private checkpoint: Point = { ...SPAWN };
   private yaw = 0.55;
-  private zoom = 21;
+  private zoom = 11;
   private facing = 0;
   private cameraTarget = new THREE.Vector3(-5.5, 1.7, 3.4);
   private cameraPosition = new THREE.Vector3();
@@ -72,6 +74,10 @@ export class Game {
   constructor(canvas: HTMLCanvasElement) {
     this.visuals = createWorld(canvas, this.platforms);
     this.input = new Input(canvas);
+    renderMenuArt(this.visuals);
+    onClick('open-map',()=>{document.getElementById('world-map')!.hidden=false;document.getElementById('map-play')!.focus();});
+    onClick('close-map',()=>{document.getElementById('world-map')!.hidden=true;document.getElementById('open-map')!.focus();});
+    onClick('map-play',()=>{document.getElementById('world-map')!.hidden=true;this.start();});
     this.bubble = new THREE.Mesh(new THREE.SphereGeometry(0.29,20,14),new THREE.MeshStandardMaterial({color:'#70dfff',emissive:'#2998ef',emissiveIntensity:0.6,transparent:true,opacity:0.78,roughness:0.18,depthWrite:false}));
     this.bubble.visible=false; this.visuals.scene.add(this.bubble);
     const halo=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.024,8,24),new THREE.MeshBasicMaterial({color:'#fbd3ff'})); this.bubble.add(halo);
@@ -80,13 +86,13 @@ export class Game {
     this.ui.sound(this.audio.muted);
     this.selectHero(0);
     this.visuals.z.position.set(SPAWN.x+0.85,SPAWN.y+1.1,SPAWN.z);
-    this.input.onPause = () => this.togglePause();
+    this.input.onPause = () => {const map=document.getElementById('world-map')!;if(!map.hidden){map.hidden=true;return;}this.togglePause();};
     this.input.onRescue = () => {
       if (this.isActive) this.respawn(false);
     };
     this.input.onMute = () => this.ui.sound(this.audio.toggle());
     this.input.onConfirm = () => {
-      if (this.mode === 'intro') this.start();
+      if (this.mode === 'intro') {document.getElementById('world-map')!.hidden=true;this.start();}
     };
     onClick('start', () => this.start());
     onClick('restart', () => this.start());
@@ -123,6 +129,7 @@ export class Game {
   }
 
   start(): void {
+    document.getElementById('world-map')!.hidden=true;
     this.audio.unlock();
     this.mode = 'playing';
     this.coins.clear();
@@ -136,7 +143,7 @@ export class Game {
     this.updatePowerHud();
     this.checkpoint = { ...SPAWN };
     this.yaw = 0.55;
-    this.zoom = 21;
+    this.zoom = 11;
     this.startTransition = 1;
     this.worldTime = 0;
     Object.assign(this.player, createBody(SPAWN));
@@ -157,13 +164,13 @@ export class Game {
     this.particles = [];
     this.ui.start();
     this.ui.update(0, this.fragments, this.health, 0);
-    this.ui.toast('Bem-vindo ao Vale da Vovó! Segure o salto para ir mais alto. Pressione de novo para o salto duplo.');
+    this.ui.toast('Vale da Vovó: encontre os 7 fragmentos. Atravesse as pontes e siga as moedas!');
     (document.activeElement as HTMLElement | null)?.blur();
   }
   togglePause(): void {
     if (this.mode === 'intro' || this.mode === 'won') return;
     if (this.mode === 'paused') {
-      this.mode = this.fragments.size === 3 && !this.visuals.star.visible ? 'exploring' : 'playing';
+      this.mode = this.fragments.size === FRAGMENT_TOTAL && !this.visuals.star.visible ? 'exploring' : 'playing';
       this.ui.pause(false);
     } else {
       this.mode = 'paused';
@@ -204,7 +211,7 @@ export class Game {
     this.input.orbit = 0;
     if (this.input.keys.has('KeyQ')) this.yaw += dt * 1.5;
     if (this.input.keys.has('KeyE')) this.yaw -= dt * 1.5;
-    this.zoom = THREE.MathUtils.clamp(this.zoom + this.input.zoom, 14, 32);
+    this.zoom = THREE.MathUtils.clamp(this.zoom + this.input.zoom, 8, 24);
     this.input.zoom = 0;
     const ferry = this.platforms.find((platform) => platform.id === 'ferry')!;
     this.lastFerryX = ferry.x;
@@ -245,16 +252,16 @@ export class Game {
         fragment.visible = false;
         this.audio.effect('fragment');
         this.burst(fragment.position, '#ffda6c', 24);
-        if (i === 2) {
-          this.checkpoint = { x: -1.9, y: 4.2, z: -5.7 };
-          this.ui.toast('Ponto de retorno ativado! O topo está logo ali.');
+        if (CHECKPOINTS[i]) {
+          this.checkpoint = { ...CHECKPOINTS[i] };
+          this.ui.toast(`Fragmento ${this.fragments.size}/${FRAGMENT_TOTAL}! Ponto de retorno ativado.`);
         } else
           this.ui.toast(
             i === 0
               ? 'Fragmento do jardim encontrado!'
               : 'Fragmento do jardim suspenso encontrado!',
           );
-        if (this.fragments.size === 3) {
+        if (this.fragments.size === FRAGMENT_TOTAL) {
           this.visuals.star.visible = true;
           this.ui.toast('A estrela mágica despertou! Chegue ao topo.');
           this.burst(SUMMIT, '#fff0b5', 35);
@@ -320,7 +327,7 @@ export class Game {
     if (p.y < -10) this.respawn(true);
     if (
       this.visuals.star.visible &&
-      this.fragments.size === 3 &&
+      this.fragments.size === FRAGMENT_TOTAL &&
       distance(center, this.visuals.star.position) < 1.05
     ) {
       this.mode = 'won';
@@ -369,7 +376,8 @@ export class Game {
         const d=origin.distanceTo(new THREE.Vector3(enemy.position.x,enemy.position.y+0.38,enemy.position.z));
         if(d<nearest && Math.abs(enemy.position.y-p.y)<1.4){nearest=d;this.bubbleTarget=i;}
       });
-      this.bubble.position.copy(origin);
+      this.bubble.position.copy(this.visuals.z.position);
+      this.bubble.position.y=Math.min(this.bubble.position.y,p.y+0.8);
       this.bubbleDirection.set(Math.sin(this.facing),0,Math.cos(this.facing));
       this.bubble.visible=true;
       this.burst(origin,'#91e9ff',10);
@@ -413,7 +421,7 @@ export class Game {
       this.audio.effect('hurt');
     }
     Object.assign(this.player, createBody(this.checkpoint));
-    this.player.platformId = this.checkpoint.y > 0 ? 'upper' : 'home';
+    this.player.platformId = this.platforms.find(p=>Math.abs(p.y-this.checkpoint.y)<.01 && Math.abs(p.x-this.checkpoint.x)<=p.width/2 && Math.abs(p.z-this.checkpoint.z)<=p.depth/2)?.id ?? 'home';
     this.invincible = 1.5;
     this.burst(this.checkpoint, '#fff1c7', 20);
     this.ui.toast(
@@ -470,6 +478,7 @@ export class Game {
     companion.position.z=damp(companion.position.z,tz,9,dt);
     companion.rotation.y=hero.group.rotation.y;
     this.visuals.zTail.rotation.y=Math.sin(t*7)*0.35;
+    this.visuals.waterfalls.forEach((water,i)=>{water.offset.y=(t*.62+i*.13)%1;});
     hero.model.visible = this.invincible <= 0 || Math.sin(t * 35) > -0.3;
     const floor = floorAt(this.platforms, p.x, p.z, p.y + 0.2);
     hero.shadow.visible = floor !== null;
@@ -534,14 +543,14 @@ export class Game {
         .add(new THREE.Vector3(Math.sin(yaw) * radius, radius * 0.69, Math.cos(yaw) * radius));
     } else {
       const p = this.player.position;
-      target = new THREE.Vector3(p.x * 0.68 + 0.5, Math.max(0, p.y) * 0.6 + 1, p.z * 0.68 - 1.3);
+      target = new THREE.Vector3(p.x, p.y + 0.95, p.z - 1.15);
       const radius = this.zoom * (mobile ? 1.22 : 1);
       position = target
         .clone()
         .add(
           new THREE.Vector3(
             Math.sin(this.yaw) * radius,
-            radius * 0.73,
+            radius * 0.46,
             Math.cos(this.yaw) * radius,
           ),
         );

@@ -1,4 +1,8 @@
-# Zoe GO!
+# Zoe GO! | Revisão da PR-02
+
+O Vale da Vovó passa a ter 12 superfícies adicionais, três pontes, quatro fragmentos extras (sete no total), pontos de retorno, jardins, cachoeiras decorativas animadas, caminhos opcionais e novos inimigos. A câmera fica mais próxima. O menu mostra retratos renderizados dos próprios modelos 3D e um mapa 3D com sete destinos; apenas o Vale é jogável. Modelos procedurais seguem a caracterização básica, mas não são modelos esculpidos/rigados profissionalmente nem equivalentes às referências cinematográficas. A duração de 5–10 minutos depende de medição de uma partida real e não é garantida. Não há cooperativo nem outros mundos jogáveis ainda.
+
+## Histórico
 
 Aventura familiar em 3D baseada no Pocket Peak (MIT). Os créditos e instruções originais estão preservados abaixo.
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createBody, MOTION, stepPlayer } from '../src/physics';
 import type { MoveInput } from '../src/physics';
-import { createPlatforms, SPAWN } from '../src/level';
+import { createPlatforms, SPAWN, EXPEDITION, FRAGMENTS, FRAGMENT_TOTAL, COINS, COIN_TOTAL } from '../src/level';
 import type { Platform } from '../src/level';
 
 const idle: MoveInput = { x: 0, z: 0, jumpPressed: false, jumpHeld: false, run: false };
@@ -134,4 +134,13 @@ describe('player movement', () => {
       ).toBe(true);
     }
   });
+});
+
+describe('Vale da Vovó expansion',()=>{
+ it('has consistent collectibles and safe landing surfaces for every fragment',()=>{
+  expect(FRAGMENTS.length).toBe(FRAGMENT_TOTAL);expect(COINS.length).toBe(COIN_TOTAL);
+  expect(EXPEDITION.filter(p=>p.kind==='bridge').length).toBe(3);
+  const platforms=createPlatforms();
+  for(const fragment of FRAGMENTS)expect(platforms.some(p=>Math.abs(p.x-fragment.x)<=p.width/2&&Math.abs(p.z-fragment.z)<=p.depth/2&&fragment.y>p.y&&fragment.y-p.y<1.3)).toBe(true);
+ });
 });
