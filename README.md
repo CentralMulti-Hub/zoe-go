@@ -1,12 +1,28 @@
-# Zoe GO!
+# Ajuste pontual da Torre da Lua
+
+A execução 46312344746 aprovou quatro dos cinco testes de navegador, mas falhou na chegada à Torre da Lua. A plataforma mantém o degrau de uma unidade, com área de aterrissagem ampliada, inimigo afastado da linha de chegada e teste de regressão com três trajetórias. A automação repete saltos interrompidos usando apenas controles normais; continua exigindo a altura correta, todos os fragmentos e a vitória. Não houve alteração do motor de física, dos personagens nem dos poderes. Publicação e homologação seguem condicionadas aos resultados.
+
+# Correções de estabilidade para publicação
+
+A última execução (46256729972) coletou 24 de 32 fragmentos em 70,482 segundos de relógio simulado e falhou na travessia do Jardim da Lua. As pontes adicionais foram alargadas, com sobreposição nas extremidades, inimigos afastados do eixo da trilha e retorno antecipado quando não há piso abaixo. O teste agora exige aterrissagem na altura correta e mantém a vitória com todos os fragmentos como condição. A interface compacta o progresso dos 32 fragmentos e evita corte dos rótulos do mapa. A meta de duração humana e fidelidade artística não está homologada.
+
+# Revisão consolidada PR-02
+
+Revisão baseada nas capturas reais do workflow 46223924255: fase anterior concluída automaticamente em 27,532 segundos; teste falhou porque a chegada foi registrada antes da tolerância de posição. Corrigido o critério para aceitar vitória real, sem remover a exigência de todos os fragmentos e tela de vitória. Novo percurso acrescenta 25 plataformas e 25 fragmentos obrigatórios, áreas de floresta, desfiladeiro, jardins e escaladas, novas patrulhas e pontos de retorno. Menu com apresentação do personagem escolhido e retratos em resolução dobrada, mapa com projeção dos rótulos nas ilhas, olhos e cabelo refinados, novos elementos de cenário. Modelos ainda procedurais; sem fotos pessoais no repositório. Meta de 5–10 minutos em partida humana permanece a validar. Nenhum mundo novo é apresentado como jogável. Testes e homologação visual pendentes.
+
+# Zoe GO! | Revisão da PR-02
+
+O Vale da Vovó passa a ter 12 superfícies adicionais, três pontes, quatro fragmentos extras (sete no total), pontos de retorno, jardins, cachoeiras decorativas animadas, caminhos opcionais e novos inimigos. A câmera fica mais próxima. O menu mostra retratos renderizados dos próprios modelos 3D e um mapa 3D com sete destinos; apenas o Vale é jogável. Modelos procedurais seguem a caracterização básica, mas não são modelos esculpidos/rigados profissionalmente nem equivalentes às referências cinematográficas. A duração de 5–10 minutos depende de medição de uma partida real e não é garantida. Não há cooperativo nem outros mundos jogáveis ainda.
+
+## Histórico
 
 Aventura familiar em 3D baseada no Pocket Peak (MIT). Os créditos e instruções originais estão preservados abaixo.
 
 ## Escopo e direção artística
 
 - PR-01: identidade inicial, português brasileiro, interface e paleta 3D. O primeiro percurso existente passa a se chamar **Vale da Vovó**. A geometria e a física permanecem as originais nesta etapa.
-- Direção artística: cartoon 3D, azul e rosa para Zoe, cores vivas. Não publicar fotografias privadas. Quatro personagens futuros: Zoe (franja e rabo de cavalo), Papai (barba, óculos), Mamis (cabelos escuros), Juju (cacheados). Modelos e animações personalizados ainda não implementados.
-- Mascote: **Z**, axolote rosa, futuro companheiro com bolhas mágicas.
+- Direção artística: cartoon 3D, azul e rosa para Zoe, cores vivas. Não publicar fotografias privadas. Quatro personagens futuros: Zoe (franja e rabo de cavalo), Papai (barba, óculos), Mamis (cabelos escuros), Juju (cacheados). PR-02 inclui uma primeira versão dos quatro modelos procedurais articulados, com seleção antes da partida, cores e acessórios distintos. Não são modelos cinematográficos ou retratos fiéis; refinamento artístico e validação visual permanecem pendentes.
+- Mascote: **Z**, axolote rosa, companheiro 3D com bolhas mágicas, seleção de alvo próximo e recarga de dois segundos. Tecla Z, botão B no Xbox e botão Z por toque. O modo cooperativo ainda não foi implementado.
 
 ## Mundos planejados (não são fases implementadas)
 

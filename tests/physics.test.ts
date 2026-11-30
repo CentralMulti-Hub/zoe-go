@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createBody, MOTION, stepPlayer } from '../src/physics';
 import type { MoveInput } from '../src/physics';
-import { createPlatforms, SPAWN } from '../src/level';
+import { createPlatforms, SPAWN, EXPEDITION, FRAGMENTS, FRAGMENT_TOTAL, COINS, COIN_TOTAL, LONG_ROUTE, longRouteWaypoints } from '../src/level';
 import type { Platform } from '../src/level';
 
 const idle: MoveInput = { x: 0, z: 0, jumpPressed: false, jumpHeld: false, run: false };
@@ -134,4 +134,48 @@ describe('player movement', () => {
       ).toBe(true);
     }
   });
+});
+
+describe('Vale da Vovó expansion',()=>{
+ it('has consistent collectibles and safe landing surfaces for every fragment',()=>{
+  expect(FRAGMENTS.length).toBe(FRAGMENT_TOTAL);expect(COINS.length).toBe(COIN_TOTAL);
+  expect(EXPEDITION.filter(p=>p.kind==='bridge').length).toBeGreaterThanOrEqual(7);
+  expect(LONG_ROUTE.filter(p=>p.kind==='bridge').every(p=>p.width>=2.8)).toBe(true);
+  const platforms=createPlatforms();
+  for(const fragment of FRAGMENTS)expect(platforms.some(p=>Math.abs(p.x-fragment.x)<=p.width/2&&Math.abs(p.z-fragment.z)<=p.depth/2&&fragment.y>p.y&&fragment.y-p.y<1.3)).toBe(true);
+ });
+});
+
+it('can walk and double-jump through every new expedition landing using real fixed-step physics',()=>{
+ const platforms=createPlatforms();
+ const body=createBody({x:8.7,y:8.4,z:-46});
+ for(const [index,route] of longRouteWaypoints().entries()){
+  for(const target of route){
+   let arrived=false;
+   for(let i=0;i<1200;i++){
+    const dx=target.x-body.position.x,dz=target.z-body.position.z,d=Math.hypot(dx,dz);
+    if(d<.32&&body.grounded&&Math.abs(body.position.y-target.y)<.08){arrived=true;break;}
+    stepPlayer(body,{x:d>.12?dx/Math.max(.6,d):0,z:d>.12?dz/Math.max(.6,d):0,jumpPressed:target.jump&&(i===0||i===38),jumpHeld:target.jump&&i<100,run:false},platforms,1/120);
+   }
+   expect(arrived,`route ${LONG_ROUTE[index].id}: ${JSON.stringify(target)} -> ${JSON.stringify(body.position)}`).toBe(true);
+  }
+ }
+});
+
+it('Moon Tower keeps its one-unit climb and a reachable wide landing from the eastern steps',()=>{
+ const platforms=createPlatforms();
+ const from=platforms.find(p=>p.id==='moon-east-2')!;
+ const tower=platforms.find(p=>p.id==='moon-tower')!;
+ expect(tower.y-from.y).toBeCloseTo(1);
+ expect(tower.x-tower.width/2-(from.x+from.width/2)).toBeLessThan(.25);
+ for(const offset of [-.5,0,.5]){
+  const body=createBody({x:from.x+from.width/2-.85,y:from.y,z:from.z+offset});
+  let landed=false;
+  for(let i=0;i<360;i++){
+   const dx=tower.x-body.position.x,dz=tower.z-body.position.z,d=Math.hypot(dx,dz);
+   stepPlayer(body,{x:d>.12?dx/Math.max(.6,d):0,z:d>.12?dz/Math.max(.6,d):0,jumpPressed:i===0||i===38,jumpHeld:i<108,run:false},platforms,1/120);
+   if(body.grounded&&body.platformId==='moon-tower'&&d<.5){landed=true;break;}
+  }
+  expect(landed,JSON.stringify(body.position)).toBe(true);
+ }
 });

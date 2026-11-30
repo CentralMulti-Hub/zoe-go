@@ -30,17 +30,24 @@
       </header>
       <section id="intro" class="intro">
         <div class="eyebrow"><span></span> MUNDO 01 · VALE DA VOVÓ</div>
-        <h1>ZOE<br /><span>GO!</span><i>✦</i></h1>
+        <h1 class="zoe-logo">ZOE<span> GO!</span><i>✦</i></h1>
         <p class="intro-copy">
           A aventura começa<br />
           no Vale da Vovó!
         </p>
         <p class="intro-detail">
-          Explore as ilhas, salte entre plataformas, encontre os três fragmentos e conquiste a estrela do vale.
+          Explore jardins secretos, desfiladeiros, pontes e cachoeiras. Escolha seu herói e leve Z nesta aventura!
         </p>
-        <button id="start" class="primary-button">JOGAR <span>↗</span></button>
+        <div class="hero-picker" role="group" aria-label="Escolha seu personagem">
+          <button type="button" data-hero="0" aria-pressed="true"><canvas class="hero-portrait" width="192" height="224" aria-hidden="true"></canvas><span>Zoe</span></button>
+          <button type="button" data-hero="1" aria-pressed="false"><canvas class="hero-portrait" width="192" height="224" aria-hidden="true"></canvas><span>Papai</span></button>
+          <button type="button" data-hero="2" aria-pressed="false"><canvas class="hero-portrait" width="192" height="224" aria-hidden="true"></canvas><span>Mamis</span></button>
+          <button type="button" data-hero="3" aria-pressed="false"><canvas class="hero-portrait" width="192" height="224" aria-hidden="true"></canvas><span>Juju</span></button>
+        </div>
+        <div class="menu-actions"><button id="start" class="primary-button">JOGAR <span>▶</span></button><button id="open-map" class="map-button">MAPA DOS MUNDOS</button></div>
         <div class="start-hint"><kbd>W A S D</kbd> mover <span>·</span> <kbd>ESPAÇO</kbd> pular</div>
       </section>
+      <div id="hero-showcase" class="hero-showcase" aria-hidden="true"><div class="hero-orbit"></div><canvas id="selected-hero-preview" width="384" height="448"></canvas><strong id="selected-hero-label">Zoe</strong><small>PRONTO PARA A AVENTURA!</small></div>
       <div id="intro-footer" class="intro-footer">
         <span><i class="tiny-dot"></i> MUNDO 01 · VALE DA VOVÓ</span
         ><span>A aventura começa aqui.</span>
@@ -49,10 +56,24 @@
         <span class="label-line"></span>
         <div>VALE DA VOVÓ<small>Encontre a estrela do vale.</small></div>
       </div>
+      <section id="world-map" class="modal-screen world-map" hidden aria-label="Mapa dos mundos">
+        <div class="map-panel">
+          <header><div><small>ESCOLHA SUA AVENTURA</small><h2>Os mundos de Zoe GO!</h2></div><button id="close-map" class="icon-button" aria-label="Fechar mapa">×</button></header>
+          <div class="map-art"><canvas id="map-preview" width="1440" height="800" aria-hidden="true"></canvas><div class="map-nodes">
+          <button class="world-node node-0" id="map-play"><strong>01</strong><span>Vale da Vovó</span><small>JOGAR</small></button>
+<button class="world-node node-1" disabled><strong>02</strong><span>Cavernas de Cristal</span><small>EM DESENVOLVIMENTO</small></button>
+<button class="world-node node-2" disabled><strong>03</strong><span>Fortaleza do Sol</span><small>EM DESENVOLVIMENTO</small></button>
+<button class="world-node node-3" disabled><strong>04</strong><span>Mar de Z</span><small>EM DESENVOLVIMENTO</small></button>
+<button class="world-node node-4" disabled><strong>05</strong><span>Ilha do Ritmo</span><small>EM DESENVOLVIMENTO</small></button>
+<button class="world-node node-5" disabled><strong>06</strong><span>Arena das Estrelas</span><small>EM DESENVOLVIMENTO</small></button>
+<button class="world-node node-6" disabled><strong>07</strong><span>Palácio das Nuvens</span><small>EM DESENVOLVIMENTO</small></button>
+          </div></div><p>Novos mundos serão abertos quando suas fases estiverem prontas.</p>
+        </div>
+      </section>
       <section id="hud" class="hud" hidden>
         <div class="mission">
           <span class="eyebrow">VALE DA VOVÓ · FASE 1</span
-          ><strong id="objective">Encontre os 3 fragmentos</strong>
+          ><strong id="objective">Encontre os fragmentos</strong>
           <div id="fragment-icons" class="fragments">
             <span>✦</span><span>✦</span><span>✦</span>
           </div>
@@ -60,19 +81,21 @@
         </div>
         <div class="score">
           <div class="coin-score">
-            <span class="coin-icon">●</span> <b id="coins">0</b><small>/ 15</small>
+            <span class="coin-icon">●</span> <b id="coins">0</b><small id="coin-total"></small>
           </div>
           <div id="hearts" class="hearts" aria-label="3 corações">♥ ♥ ♥</div>
           <div id="timer" class="timer">0:00</div>
+          <div class="hero-power"><strong id="hero-name">Zoe</strong><span id="z-status">Z pronto</span><progress id="z-energy" max="1" value="1" aria-label="Energia do Z"></progress></div>
         </div>
         <div class="bottom-bar">
           <span><kbd>WASD / ↑↓←→</kbd> Mover <kbd>ESPAÇO</kbd> Pular ×2 <kbd>SHIFT</kbd> Correr</span
-          ><span><kbd>Q E</kbd> Câmera <kbd>R</kbd> Resgate <kbd>ESC</kbd> Pausa</span>
+          ><span><kbd>Q E</kbd> Câmera <kbd>R</kbd> Resgate <kbd>Z</kbd> Bolha <kbd>ESC</kbd> Pausa</span>
         </div>
         <div id="touch-controls" class="touch-controls">
           <div id="joystick" class="joystick" aria-label="Controle de movimento">
             <div id="stick"></div>
           </div>
+          <button id="touch-power" aria-label="Z pronto">Z<small>BOLHA</small></button>
           <button id="touch-jump" aria-label="Pular">PULAR<small>×2</small></button>
         </div>
       </section>
@@ -85,7 +108,7 @@
           <button id="resume" class="primary-button">CONTINUAR <span>↗</span></button
           ><button id="restart" class="text-button">Reiniciar fase</button>
           <p class="control-note">
-            Arraste para girar a câmera · Role para aproximar<br />Xbox: analógico para mover, A para pular, X para correr
+            Arraste para girar a câmera · Role para aproximar<br />Xbox: analógico para mover, A para pular, X para correr, B para bolha do Z
           </p>
         </div>
       </section>
@@ -96,7 +119,7 @@
           <h2>Vale da Vovó<br />conquistado!</h2>
           <p>Você encontrou a estrela mágica.<br />Que grande aventura!</p>
           <div class="win-stats">
-            <div><b id="win-coins">0 / 15</b><span>MOEDAS</span></div>
+            <div><b id="win-coins">0</b><span>MOEDAS</span></div>
             <div><b id="win-time">0:00</b><span>SEU TEMPO</span></div>
           </div>
           <p id="best-time" class="best-time"></p>

@@ -1,3 +1,4 @@
+import { COIN_TOTAL, FRAGMENT_TOTAL } from './level';
 const element = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 export function formatTime(seconds: number): string {
@@ -11,12 +12,14 @@ export class UI {
   private lastSecond = -1;
   start(): void {
     document.body.classList.add('starting', 'playing');
-    for (const id of ['intro', 'intro-footer', 'world-label']) element(id).hidden = true;
+    for (const id of ['intro', 'intro-footer', 'world-label','hero-showcase']) element(id).hidden = true;
     element('hud').hidden = false;
     element('pause').hidden = false;
     element('pause-screen').hidden = true;
     element('win-screen').hidden = true;
     this.lastCoins = this.lastFragments = this.lastHealth = this.lastSecond = -1;
+    element('coin-total').textContent=`/ ${COIN_TOTAL}`;
+    element('fragment-icons').replaceChildren(...Array.from({length:FRAGMENT_TOTAL},()=>{const s=document.createElement('span');s.textContent='✦';s.setAttribute('aria-hidden','true');return s;}));
   }
   update(coins: number, fragments: ReadonlySet<number>, health: number, elapsed: number): void {
     if (coins !== this.lastCoins) {
@@ -24,15 +27,16 @@ export class UI {
       this.lastCoins = coins;
     }
     if (fragments.size !== this.lastFragments) {
+      element('fragment-icons').setAttribute('aria-label',`${fragments.size} de ${FRAGMENT_TOTAL} fragmentos`);
       [...element('fragment-icons').children].forEach((node, i) =>
         node.classList.toggle('found', fragments.has(i)),
       );
       element('objective').textContent =
-        fragments.size === 3 ? 'Conquiste a estrela do vale!' : 'Encontre os 3 fragmentos';
+        fragments.size === FRAGMENT_TOTAL ? 'Conquiste a estrela do vale!' : `Encontre os ${FRAGMENT_TOTAL} fragmentos (${fragments.size}/${FRAGMENT_TOTAL})`;
       element('mission-hint').textContent =
-        fragments.size === 3
+        fragments.size === FRAGMENT_TOTAL
           ? 'A estrela espera por você no topo.'
-          : 'Siga as moedas e explore o alto das plataformas.';
+          : fragments.size<7?'Explore as primeiras ilhas.':'Continue pela floresta, desfiladeiro e jardins das estrelas.';
       this.lastFragments = fragments.size;
     }
     if (health !== this.lastHealth) {
@@ -61,14 +65,14 @@ export class UI {
     element('sound').setAttribute('aria-label', muted ? 'Ativar som' : 'Desativar som');
   }
   win(coins: number, elapsed: number): void {
-    element('win-coins').textContent = `${coins} / 15`;
+    element('win-coins').textContent = `${coins} / ${COIN_TOTAL}`;
     element('win-time').textContent = formatTime(elapsed);
     let best: number | null = null;
     try {
-      const stored = Number(localStorage.getItem('pocket-peak-best'));
+      const stored = Number(localStorage.getItem('zoe-go-vale-v3-best'));
       best = stored > 0 ? stored : null;
       if (!best || elapsed < best) {
-        localStorage.setItem('pocket-peak-best', String(elapsed));
+        localStorage.setItem('zoe-go-vale-v3-best', String(elapsed));
         element('best-time').textContent = 'Novo recorde! Excelente aventura!';
       } else element('best-time').textContent = `Seu recorde · ${formatTime(best)}`;
     } catch {

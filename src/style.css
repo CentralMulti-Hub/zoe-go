@@ -918,3 +918,78 @@ body:not(.playing) #app { background:linear-gradient(90deg,#082e61eb 0%,#0b468ca
  .intro-detail,.start-hint,.intro-footer { display:none; }
  .intro .primary-button { margin-top:8px; }
 }
+
+/* Shared 3D hero picker and Z HUD. */
+.hero-picker{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;pointer-events:auto}
+.hero-picker button{border:1px solid #9cd8ff;background:#124e97;color:#fff;border-radius:12px;padding:9px 12px;font-weight:800;min-height:40px}
+.hero-picker button[aria-pressed=true]{background:linear-gradient(#ffe97a,#ffb519);border:2px solid #fff5b8;color:#663707;box-shadow:0 3px #a55a16}
+.hero-power{margin-top:8px;padding:8px 11px;border:1px solid #99e0ff;background:#123f78e8;border-radius:12px;color:#fff;display:grid;gap:4px;font-size:11px;text-align:right}
+.hero-power strong{color:#ffd963;font-size:13px}
+.hero-power progress{height:7px;width:100%;accent-color:#ff80c8}
+#touch-power{position:absolute;right:100px;bottom:22px;width:60px;height:60px;border:2px solid #b7f1ff;border-radius:50%;background:linear-gradient(#59ceff,#1b78c5);color:#fff;box-shadow:0 4px #154a91;font-size:24px;font-weight:900;touch-action:none}
+#touch-power small{display:block;font-size:8px}
+#touch-power:disabled{opacity:.55;cursor:default}
+@media(max-width:650px){.hero-picker{margin-bottom:8px;gap:5px}.hero-picker button{min-height:36px;padding:6px 10px;font-size:12px}.hero-power{font-size:9px;max-width:115px}.hero-power strong{font-size:11px}.intro .primary-button{margin-top:8px}.intro{bottom:9%}}
+@media(max-height:480px) and (max-width:1000px){.hero-picker button{min-height:30px;padding:4px 8px;font-size:11px}.hero-picker{margin-bottom:4px}.intro .primary-button{min-height:38px}}
+
+/* PR-02 revision: console-like launch screen and actual character previews. */
+body:not(.playing) #app{background:radial-gradient(ellipse at 78% 32%,#58bcff15,transparent 48%),linear-gradient(90deg,#082d72f5,#0a50a2da 36%,#0b4c8e20 72%)}
+.intro{width:min(480px,46vw);left:5%;top:48%;transform:translateY(-45%)}
+.intro .zoe-logo{font-size:clamp(56px,7.6vw,125px);white-space:nowrap;transform:rotate(-7deg);letter-spacing:-.07em;-webkit-text-stroke:12px #f13216;text-shadow:0 7px #a92616,0 13px #ffbc00,0 0 24px #ffe398;margin:25px 0 28px}
+.intro .zoe-logo>span{margin:0}.intro .zoe-logo>i{position:relative;left:auto;top:-.7em;font-size:.29em;margin-left:8px}
+.hero-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.hero-picker button{padding:3px 3px 8px;overflow:hidden;border:2px solid #9dd7ff;border-radius:16px;background:linear-gradient(#237bca,#113f83);box-shadow:0 4px #092e64;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;color:#fff}
+.hero-picker button[aria-pressed=true]{background:linear-gradient(#ffe68b,#fbb332);border-color:#fff4bd;box-shadow:0 4px #a35617,0 0 18px #ffca5766;color:#623608}
+.hero-portrait{display:block;width:100%;height:auto;aspect-ratio:6/7;object-fit:contain;border-radius:11px}
+.menu-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.map-button{min-height:46px;padding:10px 15px;border-radius:15px;background:linear-gradient(#49b8f5,#0b59ad);color:#fff;border:2px solid #a2e6ff;font-weight:800;box-shadow:0 4px #08386b;font-size:11px}
+.world-map{background:#071b4ed9;backdrop-filter:blur(10px)}
+.map-panel{width:min(1100px,94vw);max-height:92vh;overflow:auto;padding:18px;background:linear-gradient(#0a4f9b,#092c6c);border:2px solid #93dbff;border-radius:24px;color:white;box-shadow:0 12px 50px #001d49aa}
+.map-panel header{display:flex;align-items:center;justify-content:space-between;gap:10px}.map-panel header small{color:#a9e4ff;font-size:10px;font-weight:900;letter-spacing:2px}.map-panel h2{margin:4px 0 12px;font-family:Outfit,sans-serif;font-size:clamp(21px,3.5vw,40px);color:#ffe483}.map-panel p{font-size:12px;color:#d1ecff;margin:10px 0 0}
+.map-art{position:relative;overflow:hidden;border:2px solid #98e4ff;border-radius:18px;background:#54c4ff}
+#map-preview{display:block;width:100%;height:auto}
+.map-nodes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:8px;padding:12px;align-items:end}
+.world-node{pointer-events:auto;align-self:end;justify-self:center;display:grid;gap:2px;text-align:center;background:#124c91ed;color:#fff;border:1px solid #b3eaff;border-radius:12px;padding:8px 10px;box-shadow:0 3px #09366a;min-width:0}
+.world-node strong{font-size:18px;color:#ffe16d}.world-node span{font-size:12px;font-weight:900}.world-node small{font-size:7px;letter-spacing:.04em}.world-node:disabled{opacity:.82;cursor:default}.world-node:not(:disabled){background:linear-gradient(#ffe879,#ffa400);color:#633309;border-color:#fff3ba}.world-node:not(:disabled) strong{color:#633309}
+.node-0{grid-column:1;grid-row:2}.node-1{grid-column:2;grid-row:1}.node-2{grid-column:3;grid-row:1}.node-3{grid-column:4;grid-row:1}.node-4{grid-column:4;grid-row:2}.node-5{grid-column:3;grid-row:2}.node-6{grid-column:2;grid-row:2}
+.fragments{gap:4px;font-size:24px}.mission{max-width:320px}.coin-score small{color:#d2eaff}.toast{background:#113f85ed}
+@media(max-width:650px){
+ body:not(.playing) #app{background:linear-gradient(0deg,#082d72fa 0%,#0a50a2ee 35%,#0a50a220 74%)}
+ .intro{width:88%;left:6%;top:auto;bottom:6%;transform:none;padding:0}
+ .intro .zoe-logo{font-size:clamp(48px,14vw,78px);-webkit-text-stroke:7px #f13216;margin:10px 0 14px}
+ .intro .zoe-logo>i{right:auto;left:auto;top:-.65em;font-size:.3em}
+ .hero-picker{gap:6px;margin:12px 0}.hero-picker button{padding:2px 2px 6px;font-size:11px;min-height:0}.hero-portrait{max-height:90px}
+ .menu-actions{gap:8px}.intro .primary-button{margin:0;min-width:140px;min-height:46px}.map-button{font-size:10px;min-height:44px}
+ .start-hint,.intro-footer{display:none}.mission{max-width:205px}.fragments{font-size:18px;gap:3px}.world-map .map-panel{padding:10px}
+ .map-nodes{position:relative;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:auto;background:#0e4488;padding:8px}
+ .world-node{grid-column:auto!important;grid-row:auto!important;width:100%;padding:6px}.world-node span{font-size:11px}
+}
+@media(max-height:480px) and (min-width:651px){.intro{top:48%;width:47%;bottom:auto;transform:translateY(-45%)}.intro .zoe-logo{font-size:60px;margin:8px 0 13px;-webkit-text-stroke:7px #f13216}.intro-copy{font-size:15px;margin:0}.hero-picker{margin:7px 0}.hero-portrait{max-height:65px}.menu-actions .primary-button,.map-button{min-height:35px;padding:8px 12px}.world-label{display:none}}
+
+/* Art pass: the actual chosen hero gets a full-size studio preview, with room for the controls. */
+.hero-showcase{position:absolute;right:7%;top:15%;width:min(33vw,420px);height:min(70vh,520px);display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;pointer-events:none;filter:drop-shadow(0 12px 22px #062f5270)}
+.hero-showcase canvas{width:min(100%,335px);height:auto;max-height:78%;object-fit:contain;border-radius:44% 44% 30% 30%;border:3px solid #bfeeff;box-shadow:0 0 40px #9cd9ffa0;z-index:1}
+.hero-orbit{position:absolute;inset:7% 0 13%;border-radius:50%;background:radial-gradient(ellipse,#f4e9aa70,#68cdfc25 56%,transparent 74%);transform:rotate(-12deg);z-index:0}
+.hero-showcase strong{font-family:Outfit,sans-serif;color:#ffdf67;text-shadow:0 3px #9d5221,0 5px #1d3967;font-size:clamp(24px,4vw,48px);font-weight:900;margin-top:10px;z-index:1}
+.hero-showcase small{font-size:10px;font-weight:900;letter-spacing:.16em;color:#fff;text-shadow:0 1px 4px #12305b;z-index:1}
+.hero-showcase[hidden]{display:none!important}
+.intro .hero-picker button{border-radius:14px;background:linear-gradient(#387dba,#143f7a)}
+.intro .hero-picker button[aria-pressed=true]{background:linear-gradient(#fff2ad,#ffb72e);outline:2px solid #ffe5a1;outline-offset:2px}
+.intro .zoe-logo{font-style:italic}
+.world-label{display:none}
+.map-nodes{display:block;padding:0}
+.world-node{position:absolute;left:var(--map-x,50%);top:var(--map-y,50%);transform:translate(-50%,-5%);min-width:90px;max-width:145px;padding:6px 9px;white-space:normal}
+.map-art{background:linear-gradient(#80dfff,#2687bc)}
+.world-node strong{font-size:14px}.world-node span{font-size:11px}.world-node small{font-size:7px}
+.fragments{max-width:240px;flex-wrap:wrap;gap:3px;font-size:21px}
+.mission{max-width:275px;padding:12px 16px}.mission small{font-size:11px;line-height:1.25}.mission strong{font-size:16px}
+@media(max-width:650px){.hero-showcase{top:9%;right:6%;width:88%;height:36vh}.hero-showcase canvas{height:90%;width:auto;max-width:55%;max-height:90%}.hero-showcase strong{font-size:22px;margin-top:1px}.hero-showcase small{display:none}.hero-orbit{inset:0 19%}.intro{bottom:5%}.fragments{max-width:155px;font-size:16px}.mission{max-width:205px;padding:8px 10px}.mission strong{font-size:13px}.mission small{font-size:9px}.map-nodes{position:relative;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:8px}.world-node{position:relative;left:auto;top:auto;transform:none;max-width:none;min-width:0;width:100%}}
+@media(max-height:480px) and (min-width:651px){.hero-showcase{top:13%;height:76vh;right:5%;width:36vw}.hero-showcase canvas{max-height:70%}.hero-showcase strong{font-size:24px}}
+
+/* Release polish: keep progress compact, preserve the play area and map labels. */
+#fragment-icons{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;font-size:12px;line-height:1.05;max-width:224px;margin:8px 0}
+#fragment-icons span{min-width:0;text-align:center}
+.mission strong{line-height:1.2}.mission small{display:block}
+@media(min-width:651px){.map-art{padding-bottom:26px}.map-nodes{bottom:26px}.world-node{min-width:86px;max-width:132px}.intro-footer{display:none}.intro{top:52%}.intro .eyebrow{margin-bottom:8px}}
+@media(min-width:651px) and (max-height:720px){.intro .zoe-logo{font-size:clamp(47px,6.5vw,82px);margin:10px 0 12px}.intro-detail{font-size:12px;margin:7px 0}.hero-picker{margin:8px 0}.hero-portrait{max-height:90px}.start-hint{display:none}.hero-showcase{top:16%;height:70vh}}
+@media(max-width:650px){#fragment-icons{grid-template-columns:repeat(16,minmax(0,1fr));font-size:9px;gap:1px;max-width:176px;margin:5px 0}.mission{max-width:185px}.mission small{font-size:9px}.world-node{max-width:none}}
