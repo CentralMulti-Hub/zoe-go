@@ -1,3 +1,7 @@
+# Ajuste pontual da Torre da Lua
+
+A execução 46312344746 aprovou quatro dos cinco testes de navegador, mas falhou na chegada à Torre da Lua. A plataforma mantém o degrau de uma unidade, com área de aterrissagem ampliada, inimigo afastado da linha de chegada e teste de regressão com três trajetórias. A automação repete saltos interrompidos usando apenas controles normais; continua exigindo a altura correta, todos os fragmentos e a vitória. Não houve alteração do motor de física, dos personagens nem dos poderes. Publicação e homologação seguem condicionadas aos resultados.
+
 # Correções de estabilidade para publicação
 
 A última execução (46256729972) coletou 24 de 32 fragmentos em 70,482 segundos de relógio simulado e falhou na travessia do Jardim da Lua. As pontes adicionais foram alargadas, com sobreposição nas extremidades, inimigos afastados do eixo da trilha e retorno antecipado quando não há piso abaixo. O teste agora exige aterrissagem na altura correta e mantém a vitória com todos os fragmentos como condição. A interface compacta o progresso dos 32 fragmentos e evita corte dos rótulos do mapa. A meta de duração humana e fidelidade artística não está homologada.

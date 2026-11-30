@@ -225,8 +225,8 @@ export const LONG_ROUTE: readonly Platform[] = [
     "x": 8,
     "y": 20.5,
     "z": -155,
-    "width": 6.3,
-    "depth": 6.5,
+    "width": 7.6,
+    "depth": 7.2,
     "thickness": 3.5,
     "kind": "grass"
   },
@@ -395,7 +395,7 @@ export const ENEMIES = [
   {x:-1.4,y:6.4,z:-34,axis:'z' as const,distance:1.4,speed:1.3},
   {x:11,y:8.4,z:-46,axis:'z' as const,distance:2,speed:1.4},
   {x:6.4,y:8.4,z:-47.5,axis:'z' as const,distance:1.1,speed:1.7},
-  ...LONG_ROUTE.filter(p=>p.kind==='grass' && p.width>=6).map((p,i)=>({x:p.x+(i%2===0?1:-1)*p.width*.37,y:p.y,z:p.z,axis:'z' as const,distance:Math.min(2.8,p.depth*.25),speed:1.3+i*.11})),
+  ...LONG_ROUTE.filter(p=>p.kind==='grass' && p.width>=6).map((p,i)=>({x:p.x+(p.id==='moon-tower'?1:i%2===0?1:-1)*p.width*.37,y:p.y,z:p.id==='moon-tower'?p.z-1:p.z,axis:'z' as const,distance:p.id==='moon-tower'?1:Math.min(2.8,p.depth*.25),speed:1.3+i*.11})),
 ];
 
 export function createPlatforms(): Platform[] {

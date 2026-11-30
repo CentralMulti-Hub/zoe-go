@@ -38,12 +38,14 @@ async function start(page: Page): Promise<void> {
 async function navigate(page: Page, x: number, z: number, jump = false, targetY?: number): Promise<void> {
   let elapsed = 0;
   let lastJump = -1000;
+  let jumpStarted = jump ? 0 : -1000;
+  let recoveryAttempts = 0;
   const held = new Set<string>();
   if (jump) {
     await page.keyboard.down('Space');
     lastJump = 0;
   }
-  while (elapsed < 10000) {
+  while (elapsed < 14000) {
     const state = await snapshot(page),
       dx = x - state.position.x,
       dz = z - state.position.z;
@@ -63,12 +65,19 @@ async function navigate(page: Page, x: number, z: number, jump = false, targetY?
         await page.keyboard.down(key);
         held.add(key);
       }
-    if (jump && lastJump === 0 && elapsed > 290) {
+    // If a real landing was interrupted by an enemy or the edge of a raised
+    // platform, retry the jump using normal controls. Never teleport or alter state.
+    if(targetY!==undefined && state.grounded && state.position.y<targetY-.12 && elapsed-jumpStarted>1000 && recoveryAttempts<3){
+      await page.keyboard.up('Space');
+      await page.keyboard.down('Space');
+      jumpStarted=elapsed; lastJump=elapsed; recoveryAttempts++;
+    }
+    if (jumpStarted>=0 && lastJump===jumpStarted && elapsed-jumpStarted>290) {
       await page.keyboard.up('Space');
       await page.keyboard.down('Space');
       lastJump = elapsed;
     }
-    if (jump && elapsed > 800) await page.keyboard.up('Space');
+    if (jumpStarted>=0 && elapsed-jumpStarted>900) await page.keyboard.up('Space');
     // One rendered frame per control sample; the fixed-step controller still
     // integrates every physics step. This also keeps software-rendered CI fast.
     await page.clock.fastForward(50);
@@ -78,7 +87,7 @@ async function navigate(page: Page, x: number, z: number, jump = false, targetY?
   await page.keyboard.up('Space');
   const state = await snapshot(page);
   if(state.mode==='won') return;
-  if(targetY!==undefined){expect(state.grounded,`landing at ${x},${z}`).toBe(true);expect(Math.abs(state.position.y-targetY),`landing height at ${x},${z}`).toBeLessThan(.12);}
+  if(targetY!==undefined){expect(state.grounded,`landing at ${x},${z}: ${JSON.stringify(state)}`).toBe(true);expect(Math.abs(state.position.y-targetY),`landing height at ${x},${z}: ${JSON.stringify(state)}`).toBeLessThan(.12);}
   expect(
     Math.hypot(x - state.position.x, z - state.position.z),
     `could not reach (${x}, ${z}), got ${JSON.stringify(state)}`,

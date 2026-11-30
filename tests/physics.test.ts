@@ -161,3 +161,21 @@ it('can walk and double-jump through every new expedition landing using real fix
   }
  }
 });
+
+it('Moon Tower keeps its one-unit climb and a reachable wide landing from the eastern steps',()=>{
+ const platforms=createPlatforms();
+ const from=platforms.find(p=>p.id==='moon-east-2')!;
+ const tower=platforms.find(p=>p.id==='moon-tower')!;
+ expect(tower.y-from.y).toBeCloseTo(1);
+ expect(tower.x-tower.width/2-(from.x+from.width/2)).toBeLessThan(.25);
+ for(const offset of [-.5,0,.5]){
+  const body=createBody({x:from.x+from.width/2-.85,y:from.y,z:from.z+offset});
+  let landed=false;
+  for(let i=0;i<360;i++){
+   const dx=tower.x-body.position.x,dz=tower.z-body.position.z,d=Math.hypot(dx,dz);
+   stepPlayer(body,{x:d>.12?dx/Math.max(.6,d):0,z:d>.12?dz/Math.max(.6,d):0,jumpPressed:i===0||i===38,jumpHeld:i<108,run:false},platforms,1/120);
+   if(body.grounded&&body.platformId==='moon-tower'&&d<.5){landed=true;break;}
+  }
+  expect(landed,JSON.stringify(body.position)).toBe(true);
+ }
+});
